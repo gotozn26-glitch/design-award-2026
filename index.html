@@ -118,15 +118,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 .tw{animation:tw .9s ease-in-out infinite alternate}
 .tw:nth-child(2){animation-delay:-.3s}.tw:nth-child(3){animation-delay:-.6s}
 @keyframes tw{from{opacity:.15}to{opacity:1}}
-.music{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:4;display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 16px 0 14px;border-radius:99px;background:#2a0306b3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--gold);border:1px solid #e8c89088;font:15px/1 "Gowun Dodum",sans-serif;cursor:pointer;transition:background .2s,color .2s}
-.music:hover{background:var(--gold);color:#4a070c}
-.music:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.music .eq{display:flex;gap:2px;align-items:flex-end;height:14px}
-.music .eq i{width:3px;height:4px;background:currentColor;border-radius:1px}
-.music[aria-pressed=true] .eq i{animation:eq .7s ease-in-out infinite alternate}
-.music .eq i:nth-child(2){animation-delay:-.25s}.music .eq i:nth-child(3){animation-delay:-.5s}
-@keyframes eq{to{height:14px}}
-@media(prefers-reduced-motion:reduce){.music .eq i{animation:none!important}.music[aria-pressed=true] .eq i{height:10px}.ride{animation:none;left:auto;right:12px}.ride *{animation:none!important}.paper,.half.r,.q.b,.q::after,.sheet,.toast{transition-duration:.01s!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){.ride{animation:none;left:auto;right:12px}.ride *{animation:none!important}.paper,.half.r,.q.b,.q::after,.sheet,.toast{transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
 </head>
 <body>
@@ -240,7 +232,6 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<button type="button" class="music" id="music" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span>캐롤 켜기</span></button>
 
 <script>
 {
@@ -426,20 +417,15 @@ function stopMusic(){
   clearInterval(tick);if(!master)return;
   const m=master;master=null;m.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>m.disconnect(),500);
 }
-const mBtn=$("#music"),MK="award2026-music";
-function setMusic(v,save){
+function setMusic(v){
   if(v&&!startMusic())v=false;
   if(!v)stopMusic();
-  musicOn=v;mBtn.setAttribute("aria-pressed",String(v));mBtn.lastElementChild.textContent=v?"캐롤 끄기":"캐롤 켜기";
-  if(v)musicLoop();
-  if(save)store.set(MK,v?"1":"0");
+  musicOn=v;if(v)musicLoop();
 }
-mBtn.addEventListener("click",()=>setMusic(!musicOn,true));
-/* 브라우저는 소리 자동재생을 막아서, 화면을 처음 누르는 순간 바로 켭니다(끄기를 누른 사람은 제외) */
-function firstTouch(e){
-  removeEventListener("pointerdown",firstTouch,true);removeEventListener("keydown",firstTouch,true);
-  if(e.target.closest&&e.target.closest("#music"))return;
-  if(!musicOn&&store.get(MK)!=="0")setMusic(true,false);
+/* 캐롤은 항상 켜짐. 브라우저가 소리 자동재생을 막아서, 화면을 처음 누르는 순간 시작합니다 */
+function firstTouch(){
+  if(!musicOn)setMusic(true);else if(ac&&ac.state!=="running")ac.resume();
+  if(ac&&ac.state==="running"){removeEventListener("pointerdown",firstTouch,true);removeEventListener("keydown",firstTouch,true)}
 }
 addEventListener("pointerdown",firstTouch,true);addEventListener("keydown",firstTouch,true);
 document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(musicOn)ac.resume()});
