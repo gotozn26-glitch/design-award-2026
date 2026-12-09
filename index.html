@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 디자인팀 어워드</title>
+<meta name="claude:search" content="연말 팀 어워드 페이지. 눈 내리는 밤 배경 가운데에서 네 번 접힌 쪽지를 펼쳐 칭찬할 팀메이트와 이유를 적어 보내고, 다음 단계에서 팀원 앙케이트에 한 번 응답한다. 제출하면 랜덤 감사 문장이 나온다. 롤링페이퍼, 송년 설문, 칭찬 릴레이 같은 페이지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Pinyon+Script&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: an elegant year-end team ritual, warm and a little playful
+   IDEA a hastily folded paper note passed between desks under falling glitter snow
+   PICTURE the crooked four-fold note opening at the centre, gold sparkles twinkling on deep crimson
+   COLOUR crimson #5c0a10 to oxblood #2a0306, paper #fbf6ea, champagne gold #e8c890, berry #a3141d
+   TYPE Pinyon Script accent line, Gowun Batang titles, Gowun Dodum text, Nanum Pen Script on the note
+   LAYOUT script line and title over the note, a quiet outlined next button; survey one calm column */
+:root{color-scheme:dark;--bg:#5c0a10;--bg2:#2a0306;--ink:#fbefe2;--mute:#e2bfb4;--paper:#fbf6ea;--line:#e6dcc2;--pen:#2b2a33;--red:#a3141d;--gold:#e8c890;--W:min(520px,calc(100vw - 32px));--H:clamp(520px,calc(var(--W) * 1.08),560px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(90% 60% at 50% 22%,#8c131c 0%,var(--bg) 50%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;min-height:100vh;overflow-x:clip;word-break:keep-all}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:clamp(28px,6vh,64px) 16px 150px}
+.script{font-family:"Pinyon Script",cursive;font-size:clamp(34px,6vw,52px);line-height:1;color:var(--gold);text-align:center;margin:0;text-shadow:0 0 24px #e8c89055}
+h1{font-family:"Gowun Batang",serif;font-weight:400;color:#fff4e6;font-size:clamp(28px,5.4vw,44px);line-height:1.2;letter-spacing:-.02em;text-align:center;text-wrap:balance;margin:12px 0 8px}
+.lead{text-align:center;color:var(--mute);margin:0 0 20px}
+.stage{display:grid;place-items:center;perspective:1700px;padding:8px 0}
+.paper{position:relative;width:var(--W);height:var(--H);transform-style:preserve-3d;transform:translate(25%,25%) rotate(-7deg);transition:transform 1s cubic-bezier(.5,0,.3,1);cursor:pointer}
+.paper.open{transform:none;cursor:default}
+.paper:not(.open){pointer-events:none}
+.paper:not(.open) .half.l .q.t{pointer-events:auto}
+.paper:focus-visible{outline:none}.paper:focus-visible .half.l .q.t{outline:3px solid var(--gold);outline-offset:6px}
+.half{position:absolute;top:0;width:50%;height:100%;transform-style:preserve-3d}
+.half.l{left:0}
+.half.r{left:50%;transform-origin:0 50%;transform:translateZ(3px) translate(-5px,7px) rotateY(-176deg) rotateZ(4deg);transition:transform .55s ease-in-out .55s}
+.open .half.r{transform:translateZ(0) translate(0,0) rotateY(0) rotateZ(0);transition-delay:0s}
+.q{position:absolute;left:0;width:100%;height:50%;background:var(--paper) repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px);box-shadow:inset 0 0 0 1px #0000000d,0 1px 3px #3a1a0a33}
+.q.t{top:0}
+.q.b{top:50%;transform-origin:50% 0;transform:translateZ(1px) translateX(6px) rotateX(177deg) rotateZ(-3deg);transition:transform .55s ease-in-out 0s}
+.half.r .q.b{transform:translateZ(1px) translateX(-4px) rotateX(175deg) rotateZ(2.5deg)}
+.open .q.b,.open .half.r .q.b{transform:translateZ(0) translateX(0) rotateX(0) rotateZ(0);transition-delay:.55s}
+.q::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#0000 40%,#5a4a2a24);opacity:1;transition:opacity .6s .5s;pointer-events:none}
+.open .q::after{opacity:0}
+.half.l .q.t{border-radius:4px 0 0 0}
+.paper::before{content:"";position:absolute;inset:0;box-shadow:0 30px 60px -20px #000c;transform:translateZ(-1px);opacity:0;transition:opacity .4s}
+.paper.ready::before{opacity:1}
+.paper:not(.open) .half.l .q.t{box-shadow:0 18px 30px -12px #000b}
+.sheet{position:absolute;inset:0;transform:translateZ(3px);padding:26px 26px 22px;display:flex;flex-direction:column;gap:10px;color:var(--pen);opacity:0;pointer-events:none;transition:opacity .25s;overflow-y:auto}
+.paper.ready .sheet{opacity:1;pointer-events:auto}
+.sheet .x{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:#0000000d;color:var(--pen);font-size:20px;cursor:pointer}
+.hand{font-family:"Nanum Pen Script",cursive;font-size:30px;line-height:1;margin:0}
+.lbl{font-size:14px;color:#6c6355;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{padding:6px 12px;border-radius:99px;border:1.5px dashed #2b2a3366;font-size:15px;cursor:pointer;user-select:none;transition:background .15s,color .15s}
+.chips input:checked+label{background:var(--red);border:1.5px solid var(--red);color:#fff}
+.chips input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+textarea{width:100%;font:26px/34px "Nanum Pen Script",cursive;color:var(--pen);background:transparent;border:0;border-bottom:1.5px dashed #2b2a3355;resize:none;padding:0 2px;flex:1;min-height:110px}
+textarea::placeholder{color:currentColor;opacity:.32}
+textarea:focus{outline:none;border-bottom-color:var(--red)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.err{color:var(--red);font-size:14px;min-height:1.4em;margin:0}
+.btn{font:700 16px/1 "Gowun Dodum",sans-serif;min-height:46px;padding:0 22px;border-radius:12px;border:0;cursor:pointer;transition:transform .1s,filter .15s}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn:disabled{filter:grayscale(.6);opacity:.7;cursor:wait}
+.red{background:var(--red);color:#fff;box-shadow:0 3px 0 #7d1a14}
+.gold{background:linear-gradient(180deg,#f5e0b6,#d4a962);color:#4a070c;box-shadow:0 8px 20px -8px #000a}
+.ghost{background:transparent;color:var(--ink);border:1px solid #e8c89066}
+.next{display:inline-flex;align-items:center;gap:16px;height:56px;padding:0 34px;border-radius:99px;background:#2a03064d;color:var(--gold);border:1px solid #e8c890aa;font:400 18px/1 "Gowun Batang",serif;letter-spacing:.06em;box-shadow:inset 0 0 0 4px #2a030600,0 0 30px -10px #e8c89066;transition:background .3s,color .3s,box-shadow .3s}
+.next svg{transition:transform .3s}
+.next:hover{background:var(--gold);color:#4a070c;box-shadow:0 0 34px -6px #e8c890aa}
+.next:hover svg{transform:translateX(5px)}
+.hint{text-align:center;color:var(--mute);margin:18px 0 4px;min-height:1.6em}
+.count{text-align:center;font-size:15px;margin:0}
+.count b{color:var(--gold)}
+.nav{display:flex;justify-content:center;gap:10px;margin-top:28px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--paper);color:var(--pen);padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px #0008;opacity:0;transition:.3s;z-index:5;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.bar{position:sticky;top:0;z-index:3;background:#4a070ce6;backdrop-filter:blur(6px);padding:10px 0;margin-bottom:12px}
+.bar .row{font-size:14px;color:var(--mute)}
+.track{height:6px;border-radius:9px;background:#ffffff1f;margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.test{background:#f0c76622;border:1px solid #f0c76688;color:var(--gold);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+.qa{border:0;margin:0 0 12px;padding:18px 18px 16px;border-radius:14px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1a;transition:box-shadow .2s}
+.qa.miss{box-shadow:inset 0 0 0 2px var(--red)}
+.qa legend{float:left;width:100%;display:flex;gap:10px;font-size:17px;margin-bottom:12px;padding:0}
+.qa legend .n{flex:none;width:28px;height:28px;border-radius:50%;background:#ffffff1a;display:grid;place-items:center;font-size:13px;color:var(--gold)}
+.qa .chips{clear:both}
+.qa .chips label{border:1.5px solid #ffffff33;color:var(--ink)}
+.qa .chips input:checked+label{background:var(--gold);border-color:var(--gold);color:#4a070c}
+.qa textarea{color:var(--ink);border-bottom-color:#ffffff40;min-height:80px;clear:both}
+.qa.done legend .n{background:var(--gold);color:#4a070c}
+.locked{text-align:center;padding:40px 16px}
+.end{display:grid;place-items:center;min-height:60vh;text-align:center}
+.card{background:var(--paper);color:var(--pen);border-radius:6px;padding:clamp(28px,6vw,56px) clamp(22px,5vw,48px);max-width:560px;box-shadow:0 30px 60px -20px #000c;transform:rotate(-1.5deg);cursor:pointer;position:relative}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 49.6%,#0000000f 50%,#0000 50.4%),linear-gradient(#0000 49.6%,#0000000f 50%,#0000 50.4%);pointer-events:none}
+.card p{margin:0}
+.card .big{font-family:"Gowun Batang",serif;font-size:clamp(26px,5vw,38px);line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+.card .big em{font-style:normal;color:var(--red)}
+.card .sm{color:#6c6355;margin-top:16px;font-size:15px}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:6;padding:16px}
+.modal[hidden]{display:none}
+.modal .box{background:var(--paper);color:var(--pen);border-radius:14px;padding:26px;max-width:380px;width:100%;text-align:center}
+.modal .box .nav{margin-top:18px}
+.modal .ghost{color:var(--pen);border-color:#2b2a3340}
+[hidden]{display:none!important}
+@media(max-width:600px){.sheet{padding:22px 18px 18px}.hand{font-size:26px}.chips label{padding:5px 10px;font-size:14px}}
+.ride{position:fixed;left:0;bottom:max(6px,env(safe-area-inset-bottom,0px));width:clamp(190px,26vw,300px);z-index:0;pointer-events:none;animation:ride 16s linear infinite;will-change:transform}
+.ride svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes ride{0%{transform:translateX(100vw)}72%,100%{transform:translateX(-115%)}}
+.deer{animation:bob .38s ease-in-out infinite alternate}
+.sled{animation:bob .76s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+.leg{transform-box:fill-box;transform-origin:50% 0;animation:gal .38s ease-in-out infinite alternate}
+.leg.b{animation-delay:-.19s}
+@keyframes gal{from{transform:rotate(30deg)}to{transform:rotate(-26deg)}}
+.tw{animation:tw .9s ease-in-out infinite alternate}
+.tw:nth-child(2){animation-delay:-.3s}.tw:nth-child(3){animation-delay:-.6s}
+@keyframes tw{from{opacity:.15}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ride{animation:none;left:auto;right:12px}.ride *{animation:none!important}.paper,.half.r,.q.b,.q::after,.sheet,.toast{transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="ride" aria-hidden="true"><svg viewBox="0 0 340 112">
+ <g class="sled">
+  <path d="M176 102H298Q312 102 312 90M176 102Q160 102 160 90Q160 81 169 84" fill="none" stroke="#d9a548" stroke-width="4" stroke-linecap="round"/>
+  <path d="M204 92V102M282 92V102" stroke="#d9a548" stroke-width="3"/>
+  <path d="M226 68Q220 40 242 33Q264 33 268 68Z" fill="#c8282e"/>
+  <path d="M234 47Q218 52 205 57" stroke="#c8282e" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <circle cx="203" cy="57.5" r="4.2" fill="#2b3a2c"/>
+  <circle cx="240" cy="25" r="9.5" fill="#f6c9a8"/>
+  <path d="M229 25Q226 44 241 47Q254 43 250 27Q240 31 229 25Z" fill="#fff"/>
+  <path d="M232 33Q238 37 246 32" stroke="#e9e3da" stroke-width="2" fill="none"/>
+  <circle cx="231" cy="26" r="2.2" fill="#ef9d8d"/>
+  <circle cx="236" cy="21.5" r="1.2" fill="#3a2418"/>
+  <path d="M231 19Q240 3 258 9Q265 13 267 23Z" fill="#c8282e"/>
+  <rect x="229" y="16" width="27" height="6" rx="3" fill="#fff"/>
+  <circle cx="268" cy="23" r="4.5" fill="#fff"/>
+  <path d="M180 66Q178 93 198 93H292Q307 93 309 74V48Q300 43 292 52L282 66Z" fill="#2f6b3a"/>
+  <path d="M184 68H282" stroke="#e8c26a" stroke-width="2.5"/>
+  <path d="M192 82q8-9 16 0t16 0t16 0t16 0t16 0t16 0" stroke="#e8c26a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="300" cy="55" r="5" fill="none" stroke="#e8c26a" stroke-width="2"/>
+  <g fill="#f3d9a6"><circle class="tw" cx="320" cy="70" r="2"/><circle class="tw" cx="332" cy="84" r="1.5"/><circle class="tw" cx="324" cy="96" r="2.4"/></g>
+ </g>
+ <path d="M60 62Q120 80 182 74" stroke="#e8b84a" stroke-width="3" fill="none"/>
+ <path d="M26 33Q110 44 204 57" stroke="#3a2418" stroke-width="1.4" fill="none"/>
+ <g class="deer">
+  <g class="leg b"><path d="M60 64l-4 17 3 15" stroke="#6e4523" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="59" cy="97" r="3" fill="#2a1a10"/></g>
+  <g class="leg"><path d="M100 64l5 16-4 16" stroke="#6e4523" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="101" cy="97" r="3" fill="#2a1a10"/></g>
+  <circle cx="112" cy="52" r="4.5" fill="#efe4d0"/>
+  <ellipse cx="80" cy="58" rx="33" ry="14" fill="#a8743f"/>
+  <ellipse cx="80" cy="64" rx="26" ry="7" fill="#c49462"/>
+  <g class="leg"><path d="M54 64l-5 17 4 15" stroke="#8a5a30" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="97" r="3" fill="#2a1a10"/></g>
+  <g class="leg b"><path d="M96 64l6 16-4 16" stroke="#8a5a30" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="98" cy="97" r="3" fill="#2a1a10"/></g>
+  <path d="M50 54Q40 42 34 31L47 25Q53 40 64 48Z" fill="#a8743f"/>
+  <ellipse cx="55" cy="58" rx="11" ry="11" fill="#efe4d0"/>
+  <path d="M42 20Q39 8 47 0M43 12L52 9M45 5L38 1M35 21Q28 11 30 2M30 12L23 8" stroke="#e6d9bf" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="37" cy="27" rx="12" ry="8" transform="rotate(-14 37 27)" fill="#a8743f"/>
+  <ellipse cx="25" cy="32" rx="7.5" ry="5" fill="#7a4e2a"/>
+  <path d="M45 21l10-5-5 9Z" fill="#8a5a30"/>
+  <circle cx="37" cy="24.5" r="1.7" fill="#2a1a10"/>
+  <circle cx="18" cy="31.5" r="6" fill="#ff5a4a" opacity=".3"/>
+  <circle cx="18" cy="31.5" r="3.6" fill="#e83a34"/>
+  <path d="M45 47Q54 55 64 50" stroke="#c0392b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="54" cy="55" r="3.6" fill="#f0c24a"/>
+ </g>
+</svg></div>
+<main>
+  <section data-step="1">
+    <p class="script">Thank you, 2026</p>
+    <h1>2026, 칭찬하고 싶은 팀메이트를 적어주세요</h1>
+    <p class="lead">쪽지는 몇 장이든 보낼 수 있어요. 보내는 사람은 기록되지 않아요.</p>
+    <div class="stage">
+      <div class="paper" id="paper" tabindex="0" role="button" aria-label="쪽지 펼치기">
+        <div class="half l"><div class="q t"></div><div class="q b"></div></div>
+        <div class="half r"><div class="q t"></div><div class="q b"></div></div>
+                <form class="sheet" id="praise" novalidate>
+          <button type="button" class="x" id="fold" aria-label="쪽지 접기">×</button>
+          <p class="hand">To.</p>
+          <div class="chips" id="toNames" role="radiogroup" aria-label="칭찬할 팀메이트"></div>
+          <label class="lbl" for="reason">칭찬하는 이유</label>
+          <textarea id="reason" maxlength="500" placeholder="마감 전날 밤, 말없이 시안 정리해 준 거 다 알아요."></textarea>
+          <p class="err" id="perr" role="alert"></p>
+          <div class="row"><span class="lbl" id="rcount">0 / 500</span><button class="btn red" id="send" type="submit">칭찬하기</button></div>
+        </form>
+      </div>
+    </div>
+    <p class="hint" id="hint">쪽지를 눌러 펼쳐보세요</p>
+    <p class="count" id="sent" hidden></p>
+    <div class="nav"><button type="button" class="btn next" data-go="2"><span>앙케이트로</span><svg width="36" height="10" viewBox="0 0 36 10" aria-hidden="true"><path d="M0 5h34M29 1l5 4-5 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
+  </section>
+
+  <section data-step="2" hidden>
+    <p class="script">One more thing</p>
+    <h1>우리 팀 앙케이트</h1>
+    <p class="lead">0.1초 만에 떠오르는 그 사람을 골라주세요. 제출은 한 번만 할 수 있어요.</p>
+    <div id="surveyWrap">
+      <p class="test" id="testNote" hidden>앙케이트 폼이 아직 연결되지 않아 테스트 모드예요. 제출해도 기록되지 않고, 다시 응답할 수 있어요.</p>
+      <div class="bar"><div class="row"><span id="prog">0 / 18 응답</span><span>이름은 한 명만 고를 수 있어요</span></div><div class="track"><i id="progBar"></i></div></div>
+      <form id="survey" novalidate>
+        <div id="qList"></div>
+        <p class="err" id="serr" role="alert" style="text-align:center"></p>
+        <div class="nav"><button type="button" class="btn ghost" data-go="1">← 칭찬 쪽지</button><button type="submit" class="btn gold" id="ssend">제출하기</button></div>
+      </form>
+    </div>
+    <div class="locked" id="locked" hidden>
+      <p>앙케이트는 이미 제출했어요. 고마워요!</p>
+      <div class="nav"><button type="button" class="btn gold" data-go="3">마지막 쪽지 보기</button><button type="button" class="btn ghost" data-go="1">칭찬 쪽지 더 쓰기</button></div>
+    </div>
+  </section>
+
+  <section data-step="3" hidden>
+    <div class="end">
+      <div>
+        <div class="card" id="card" role="button" tabindex="0" aria-label="문장 다시 뽑기">
+          <p class="big" id="line"></p>
+          <p class="sm">응답해 주셔서 고마워요. 2027년에도 잘 부탁해요.</p>
+        </div>
+        <div class="nav"><button type="button" class="btn ghost" data-go="1">칭찬 쪽지 더 쓰기</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box">
+    <p id="mt" style="font-size:18px;margin:0 0 6px"><b>이대로 제출할까요?</b></p>
+    <p style="margin:0;color:#6c6355">제출하면 다시 고칠 수 없어요.</p>
+    <div class="nav"><button type="button" class="btn ghost" id="mno">다시 볼게요</button><button type="button" class="btn red" id="myes">제출하기</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ===== 설정: 구글폼 연결 ===== */
+const NAMES=["노세화","김진아","전성욱","전혜정","안지은","김지은","윤지민","심은영","안영채","남혜린","이소민"];
+const PRAISE={formId:"1FAIpQLSeHvooCDoIk2QWqOHNVWd0l7iOB2OOqy10KEivk9UOLetA4LQ",name:"entry.961387008",reason:"entry.2017008806"};
+/* 앙케이트 폼: formId(…/d/e/ 뒤의 값)와 문항 18개의 entry 번호를 순서대로 */
+const SURVEY={formId:"1FAIpQLScILUs3TZLlteCCvimiLOu0nELwsCJ7pKM0ovTFAJLXyFhlJA",entries:["entry.243667997","entry.1689445915","entry.1676536174","entry.694264962","entry.1022335664","entry.1317558236","entry.1744286312","entry.61079943","entry.82838428","entry.327522281","entry.2073477196","entry.1784992319","entry.1361776508","entry.447548027","entry.519867795","entry.1084478025","entry.407744610","entry.93143239"]};
+
+const QS=["이 사람 없으면 우리 팀 웃음 지분 50%가 사라진다?!", "모르는게 없는 척척박사! \"그거 OO님한테 물어봐~\" 할 때 그 OO님은?", "메시지 보내자마자 답이오는, 혹시 메신저랑 한 몸인 사람은?", "분명 같은 날 업무 받았는데 혼자 2배속으로 사는 사람은?", "분위기가 얼어붙었을 때 녹여주는 따뜻한 인간 난로는?", "티 안 내고 다 해놓는, 우리 팀 우렁각시는?", "작년의 그 사람과 올해의 그 사람이 다른 사람 같다! 레벨업 1위는?", "점심 메뉴 결정을 믿고 맡길 수 있는 사람은?", "걸어다니는 맛집 지도, 혹시 숨은 미식 블로거 아닐까 의심되는 사람은?", "책상( or 바탕화면) 정리 상태로 MBTI J가 확실한 사람은?", "회식 1차부터 텐션이 이미 3차인 사람은?", "무인도에 떨어지면 불도 피우고 집도 짓고 탈출선까지 만들 것 같은 사람은?", "\"나 사실 퇴사하고 사업할 거야\"라고 하면 투자하고 싶은 사람은?", "출근하는 건데 화보 촬영 가는 것 같이 매일매일 반짝반짝한 사람은?", "간식창고 문턱 닳아 없애는 VVIP는?", "다음 생에도… 아니 내년에도 같은 팀 하고 싶은 사람은?"];
+const TQS=["올해 우리 팀이 가장 빛났던 순간은?", "올해 나(혹은 팀)의 대소사~"];
+const WORDS=["행복했습니다","든든했습니다","즐거웠습니다","따뜻했습니다","많이 웃었습니다","버틸 수 있었습니다","고마웠습니다","빛났습니다","힘이 났습니다","자랑스러웠습니다"];
+const TOTAL=QS.length+TQS.length;
+const LOCK="award2026-survey-done",CNT="award2026-praise-count";
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const surveyLive=!!(SURVEY.formId&&SURVEY.entries.length===TOTAL);
+
+async function post(formId,data){
+  await fetch("https://docs.google.com/forms/d/e/"+formId+"/formResponse",{method:"POST",mode:"no-cors",body:new URLSearchParams(data)});
+}
+let tt;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2600)}
+const chips=(name,cls)=>NAMES.map((n,j)=>`<input type="radio" name="${name}" id="${name}-${j}" value="${esc(n)}"><label for="${name}-${j}">${esc(n)}</label>`).join("");
+
+/* ===== 단계 이동 ===== */
+function go(n){
+  document.querySelectorAll("[data-step]").forEach(s=>s.hidden=s.dataset.step!=n);
+  if(n==2){const done=surveyLive&&store.get(LOCK)==="1";$("#surveyWrap").hidden=done;$("#locked").hidden=!done}
+  if(n==3)pick();
+  scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(+b.dataset.go)});
+
+/* ===== 칭찬 쪽지 ===== */
+const paper=$("#paper"),form=$("#praise"),reason=$("#reason"),hint=$("#hint"),perr=$("#perr");
+$("#toNames").innerHTML=chips("to");
+let sent=+(store.get(CNT)||0);
+function showCount(){const c=$("#sent");c.hidden=!sent;c.innerHTML=`지금까지 보낸 칭찬 쪽지 <b>${sent}</b>장`}
+showCount();
+let rt;
+function openNote(){
+  if(paper.classList.contains("open"))return;
+  paper.classList.add("open");paper.removeAttribute("tabindex");paper.removeAttribute("role");paper.removeAttribute("aria-label");hint.textContent="다 적었으면 칭찬하기를 눌러주세요";
+  clearTimeout(rt);rt=setTimeout(()=>{if(paper.classList.contains("open"))paper.classList.add("ready")},reduce?30:1150);
+}
+function closeNote(msg){
+  clearTimeout(rt);paper.classList.remove("ready");perr.textContent="";
+  setTimeout(()=>{paper.classList.remove("open");paper.tabIndex=0;paper.setAttribute("role","button");paper.setAttribute("aria-label","쪽지 펼치기")},reduce?10:220);
+  hint.textContent=msg||"쪽지를 눌러 펼쳐보세요";
+}
+paper.addEventListener("click",e=>{if(!paper.classList.contains("open"))openNote()});
+paper.addEventListener("keydown",e=>{if(e.target===paper&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openNote()}});
+$("#fold").addEventListener("click",()=>closeNote());
+reason.addEventListener("input",()=>{$("#rcount").textContent=reason.value.length+" / 500";perr.textContent=""});
+form.addEventListener("change",()=>perr.textContent="");
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const to=form.querySelector("input[name=to]:checked"),why=reason.value.trim();
+  if(!to){perr.textContent="누구를 칭찬할지 골라주세요";return}
+  if(why.length<2){perr.textContent="칭찬 이유를 한 줄만 적어주세요";reason.focus();return}
+  const b=$("#send");b.disabled=true;b.textContent="보내는 중…";
+  try{
+    await post(PRAISE.formId,{[PRAISE.name]:to.value,[PRAISE.reason]:why});
+    sent++;store.set(CNT,sent);showCount();
+    const who=to.value;form.reset();$("#rcount").textContent="0 / 500";
+    closeNote("한 장 더 쓰려면 쪽지를 다시 눌러주세요");
+    toast(who+"님에게 칭찬 쪽지를 보냈어요");
+  }catch(x){perr.textContent="보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요."}
+  finally{b.disabled=false;b.textContent="칭찬하기"}
+});
+
+/* ===== 앙케이트 ===== */
+$("#testNote").hidden=surveyLive;
+$("#qList").innerHTML=QS.map((q,i)=>`<fieldset class="qa" id="qa${i}"><legend><span class="n">${i+1}</span><span>${esc(q)}</span></legend><div class="chips">${chips("s"+i)}</div></fieldset>`).join("")
+ +TQS.map((q,k)=>{const i=QS.length+k;return `<fieldset class="qa" id="qa${i}"><legend><span class="n">${i+1}</span><label for="t${k}">${esc(q)}</label></legend><textarea id="t${k}" maxlength="500" placeholder="자유롭게 적어주세요 (선택)"></textarea></fieldset>`}).join("");
+const sform=$("#survey");
+function answers(){
+  const v=QS.map((_,i)=>{const c=sform.querySelector(`input[name=s${i}]:checked`);return c?c.value:""});
+  TQS.forEach((_,k)=>v.push($("#t"+k).value.trim()));
+  return v;
+}
+function progress(){
+  const v=answers(),n=v.filter(Boolean).length;
+  v.forEach((a,i)=>{const f=$("#qa"+i);f.classList.toggle("done",!!a);if(a)f.classList.remove("miss")});
+  $("#prog").textContent=n+" / "+TOTAL+" 응답";$("#progBar").style.width=(n/TOTAL*100)+"%";$("#serr").textContent="";
+}
+sform.addEventListener("input",progress);sform.addEventListener("change",progress);
+const modal=$("#modal");
+sform.addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=answers(),miss=QS.map((_,i)=>i).filter(i=>!v[i]);
+  miss.forEach(i=>$("#qa"+i).classList.add("miss"));
+  if(miss.length){$("#serr").textContent=`아직 고르지 않은 문항이 ${miss.length}개 있어요`;$("#qa"+miss[0]).scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});return}
+  modal.hidden=false;$("#myes").focus();
+});
+$("#mno").addEventListener("click",()=>modal.hidden=true);
+modal.addEventListener("keydown",e=>{if(e.key==="Escape")modal.hidden=true});
+$("#myes").addEventListener("click",async()=>{
+  const b=$("#myes");b.disabled=true;b.textContent="제출하는 중…";
+  try{
+    if(surveyLive){
+      const v=answers(),data={};SURVEY.entries.forEach((id,i)=>{if(v[i])data[id]=v[i]});
+      await post(SURVEY.formId,data);store.set(LOCK,"1");
+    }
+    modal.hidden=true;go(3);
+  }catch(x){modal.hidden=true;$("#serr").textContent="제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요."}
+  finally{b.disabled=false;b.textContent="제출하기"}
+});
+
+/* ===== 마지막 문장 ===== */
+let last=-1;
+function pick(){
+  let i;do{i=Math.floor(Math.random()*WORDS.length)}while(i===last&&WORDS.length>1);last=i;
+  const l=$("#line");l.textContent="올해도 함께라서 ";const em=document.createElement("em");em.textContent=WORDS[i];l.append(em);
+}
+$("#card").addEventListener("click",pick);
+$("#card").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
+
+/* ===== 눈 + 반짝이 ===== */
+const cv=$("#snow"),cx=cv.getContext("2d");let fl=[],sp=[],W=0,H=0,t=0;
+const mk=any=>({x:Math.random()*W,y:any?Math.random()*H:-8,r:Math.random()*2+.4,s:Math.random()*.5+.3,w:Math.random()*6.28,a:Math.random()*.55+.25,g:Math.random()<.18});
+const mks=()=>({x:Math.random()*W,y:Math.random()*H*.9,r:Math.random()*7+4,p:Math.random()*6.28,v:Math.random()*.02+.01});
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);fl=Array.from({length:Math.min(320,Math.round(W*H/5000))},()=>mk(true));sp=Array.from({length:Math.min(16,Math.round(W*H/60000)+5)},mks);if(reduce)frame()}
+function star(x,y,r){cx.beginPath();cx.moveTo(x,y-r);cx.quadraticCurveTo(x,y,x+r,y);cx.quadraticCurveTo(x,y,x,y+r);cx.quadraticCurveTo(x,y,x-r,y);cx.quadraticCurveTo(x,y,x,y-r);cx.fill()}
+function frame(){
+  cx.clearRect(0,0,W,H);t++;
+  for(const f of fl){
+    if(!reduce){f.y+=f.s*f.r*.5+.15;f.w+=.012;f.x+=Math.sin(f.w)*.35;if(f.y>H+6)Object.assign(f,mk(false))}
+    cx.globalAlpha=f.a;cx.fillStyle=f.g?"#f3d9a6":"#fff";cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();
+  }
+  cx.fillStyle="#f3d9a6";cx.shadowColor="#f3d9a6";cx.shadowBlur=10;
+  for(const s of sp){const k=reduce?.8:(Math.sin(s.p+t*s.v)+1)/2;cx.globalAlpha=.15+.85*k;star(s.x,s.y,s.r*(.6+.4*k))}
+  cx.shadowBlur=0;
+  if(!reduce)requestAnimationFrame(frame);
+}
+addEventListener("resize",size);size();if(!reduce)frame();
+
+go(1);
+setTimeout(openNote,reduce?0:700);
+}
+</script>
+</body>
+</html>
