@@ -502,7 +502,7 @@ const angFor=lot=>{const i=SEG.indexOf(lot);return ((360-(i+.5)*SA)%360+360)%360
 function saved(){try{return JSON.parse(store.get(RK)||"null")}catch(e){return null}}
 const MEK="award2026-me";
 let rMe=NAMES.includes(store.get(MEK))?store.get(MEK):"";
-const TITLES=["베리의 마스터","클로드의 지배자","우리팀 아이돌","피그마의 군주","레이어의 지배자","픽셀의 신","1px집착광공","타이포의 권위자","컬러 이론의 권위자","피그마 공작가의 영애","팔레트 백작가의 영애","마감 후작가의 영애","회귀한 시안 천재","칼퇴의 황태자","컬러의 연금술사","폰트의 수호자","여백의 마법사","단축키의 현자","마감의 정복자","시안의 제왕","무드보드의 대가","그리드의 수호자","피드백의 달인","회의실의 지배자","점심 메뉴의 결정권자","간식 창고의 수호자","커피의 연금술사","분위기의 지배자","최종_진짜최종의 주인","아이디어 화수분"];
+const TITLES=["베리의 마스터","클로드의 지배자","우리팀 아이돌","피그마의 군주","레이어의 지배자","픽셀의 신","1px집착광공","타이포의 권위자","컬러 이론의 권위자","피그마 공작가의 영애","팔레트 백작가의 영애","마감 후작가의 영애","회귀한 시안 천재","칼퇴의 황태자","컬러의 연금술사","폰트의 수호자","여백의 마법사","단축키의 현자","마감의 정복자","시안의 제왕","무드보드의 대가","그리드의 수호자","피드백의 달인","회의실의 지배자","점심 메뉴의 결정권자","간식창고 문지기","커피의 연금술사","분위기의 지배자","최종_진짜최종","아이디어 화수분","두레이수호자","우리팀 영애"];
 const myT=TITLES.slice().sort(()=>Math.random()-.5);
 const titleOf=n=>myT[NAMES.indexOf(n)%myT.length];
 $("#meNames").innerHTML=NAMES.map((n,j)=>`<input type="radio" name="me" id="me-${j}" value="${esc(n)}"><label for="me-${j}"><small>${esc(titleOf(n))}</small>${esc(n)}</label>`).join("");
