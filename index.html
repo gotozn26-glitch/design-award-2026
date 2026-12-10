@@ -505,7 +505,7 @@ const angFor=lot=>{const i=SEG.indexOf(lot);return ((360-(i+.5)*SA)%360+360)%360
 function saved(){try{return JSON.parse(store.get(RK)||"null")}catch(e){return null}}
 const MEK="award2026-me";
 let rMe=NAMES.includes(store.get(MEK))?store.get(MEK):"";
-const TITLES=["1px집착광공","책상 수호자","우리 팀 영애","베리의 마스터","클로드의 지배자","간식창고 문지기","한 땀 한 땀 포토샵 장인","트레비 사냥꾼","마라 권위자","두레이 봇","AI의 제거 대상 0순위"];
+const TITLES=["1px집착광공","책상 수호자","우리 팀 영애","베리 마스터","클로드의 지배자","간식창고 문지기","한 땀 한 땀 포토샵 장인","트레비 사냥꾼","마라 권위자","두레이 봇","AI의 제거 대상 0순위"];
 const myT=TITLES.slice().sort(()=>Math.random()-.5);
 const titleOf=n=>myT[NAMES.indexOf(n)%myT.length];
 $("#meNames").innerHTML=NAMES.map((n,j)=>`<input type="radio" name="me" id="me-${j}" value="${esc(n)}"><label for="me-${j}"><small>${esc(titleOf(n))}</small>${esc(n)}</label>`).join("");
