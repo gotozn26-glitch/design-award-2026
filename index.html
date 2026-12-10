@@ -523,7 +523,7 @@ addEventListener("pointerdown",firstTouch,true);addEventListener("keydown",first
 document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(musicOn)ac.resume()});
 
 /* ===== 룰렛: 11장 중 당첨 2장. 결과는 Apps Script 서버(roulette.gs)에 저장 ===== */
-const RURL=""; /* roulette.gs 를 웹 앱으로 배포한 주소(…/exec) */
+const RURL="https://script.google.com/macros/s/AKfycbxqNhEF_K50I2L3L_8kPrVNWExcHw7CDEB0rHza1d7mfhlnsoSuWq09pFsVqWQW81Gr1A/exec"; /* roulette.gs 를 웹 앱으로 배포한 주소(…/exec) */
 const SEG=["L1","L2","W1","L3","L4","L5","L6","W2","L7","L8","L9"],WD=[72,18,7,46,30,64,14,7,40,22,40],ST=WD.map((_,i)=>WD.slice(0,i).reduce((a,b)=>a+b,0));
 const LOT={W1:["주문 접수 완료!","배민 상품권 5만 원이 지금 당신에게 배달 중이에요"],W2:["오늘 저녁은 치킨 확정!","배민 상품권 5만 원 당첨"],
  L1:["꽝!","최소 주문 금액을 못 채웠어요"],L2:["꽝!","라이더님이 길을 잃었어요… 2027년 도착 예정"],L3:["꽝!","오늘의 메뉴: 아쉬움 한 그릇, 미련 곱빼기"],
