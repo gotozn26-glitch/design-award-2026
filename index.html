@@ -15,7 +15,7 @@
    COLOUR crimson #5c0a10 to oxblood #2a0306, paper #fbf6ea, champagne gold #e8c890, berry #a3141d
    TYPE Pinyon Script accent line, Gowun Batang titles, Gowun Dodum text, Nanum Pen Script on the note
    LAYOUT script line and title over the note, a quiet outlined next button; survey one calm column */
-:root{color-scheme:dark;--bg:#5c0a10;--bg2:#2a0306;--ink:#fbefe2;--mute:#e2bfb4;--paper:#fbf6ea;--line:#e6dcc2;--pen:#2b2a33;--red:#a3141d;--gold:#e8c890;--W:min(520px,calc(100vw - 32px));--H:clamp(520px,calc(var(--W) * 1.08),560px)}
+:root{color-scheme:dark;--bg:#5c0a10;--bg2:#2a0306;--ink:#fbefe2;--mute:#e2bfb4;--paper:#fbf6ea;--line:#e6dcc2;--pen:#2b2a33;--red:#a3141d;--gold:#e8c890;--W:min(520px,calc(100vw - 32px));--H:clamp(420px,min(calc(var(--W) * 1.08),calc(100svh - 300px)),560px)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:radial-gradient(90% 60% at 50% 22%,#8c131c 0%,var(--bg) 50%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;min-height:100vh;overflow-x:clip;word-break:keep-all}
@@ -27,7 +27,8 @@ h1{font-family:"Gowun Batang",serif;font-weight:400;color:#fff4e6;font-size:clam
 .sub{font-family:"Pinyon Script",cursive;font-size:clamp(26px,4.4vw,34px);line-height:1;color:#fff;text-align:center;margin:0 0 6px}
 .script.big+.lead{margin-top:16px}
 .lead{text-align:center;color:var(--mute);margin:0 0 20px}
-.stage{display:grid;place-items:center;perspective:1700px;padding:8px 0}
+.stage{display:grid;place-items:center;perspective:1700px;padding:8px 0;transition:margin 1s cubic-bezier(.5,0,.3,1)}
+.stage:has(.paper:not(.open)){margin:calc(var(--H) / -4 + 24px) 0 calc(var(--H) / -4 + 24px)}
 .paper{position:relative;width:var(--W);height:var(--H);transform-style:preserve-3d;transform:translate(25%,25%) rotate(-7deg);transition:transform 1s cubic-bezier(.5,0,.3,1);cursor:pointer}
 .paper.open{transform:none;cursor:default}
 .paper:not(.open){pointer-events:none}
@@ -74,10 +75,10 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 .next svg{transition:transform .3s}
 .next:hover{background:var(--gold);color:#4a070c;box-shadow:0 0 34px -6px #e8c890aa}
 .next:hover svg{transform:translateX(5px)}
-.hint{text-align:center;color:var(--mute);margin:18px 0 4px;min-height:1.6em}
+.hint{text-align:center;color:var(--mute);margin:8px 0 2px;min-height:1.6em}
 .count{text-align:center;font-size:15px;margin:0}
 .count b{color:var(--gold)}
-.nav{display:flex;justify-content:center;gap:10px;margin-top:28px;flex-wrap:wrap}
+.nav{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--paper);color:var(--pen);padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px #0008;opacity:0;transition:.3s;z-index:5;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .bar{position:sticky;top:0;z-index:3;background:#4a070cf7;padding:10px 0;margin-bottom:12px}
