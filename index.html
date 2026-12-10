@@ -109,6 +109,9 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 .names{justify-content:center;gap:8px}
 .names label{border:1.5px solid #ffffff40;color:var(--ink);padding:9px 16px;font-size:16px}
 .names input:checked+label{background:var(--gold);border-color:var(--gold);color:#4a070c}
+.names label{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1.15;border-radius:14px;padding:8px 14px}
+.names label small{font-size:13px;color:var(--gold)}
+.names input:checked+label small{color:#7d1a14}
 .who{text-align:center;color:var(--gold);font-family:"Gowun Batang",serif;font-size:19px;margin:0 0 4px}
 .who button{font:14px "Gowun Dodum",sans-serif;color:var(--mute);background:none;border:0;text-decoration:underline;cursor:pointer;margin-left:8px;min-height:32px}
 .wheelbox{position:relative;width:min(340px,80vw);aspect-ratio:1;margin:14px auto 0}
@@ -499,7 +502,10 @@ const angFor=lot=>{const i=SEG.indexOf(lot);return ((360-(i+.5)*SA)%360+360)%360
 function saved(){try{return JSON.parse(store.get(RK)||"null")}catch(e){return null}}
 const MEK="award2026-me";
 let rMe=NAMES.includes(store.get(MEK))?store.get(MEK):"";
-$("#meNames").innerHTML=chips("me");
+const TITLES=["베리의 마스터","클로드의 지배자","우리팀 아이돌","피그마의 군주","레이어의 지배자","픽셀의 신","1px의 권위자","컬러의 연금술사","폰트의 수호자","여백의 마법사","단축키의 현자","마감의 정복자","시안의 제왕","무드보드의 대가","그리드의 수호자","피드백의 달인","회의실의 지배자","점심 메뉴의 결정권자","간식 창고의 수호자","커피의 연금술사","분위기의 지배자","최종_진짜최종의 주인","아이디어 화수분"];
+const myT=TITLES.slice().sort(()=>Math.random()-.5);
+const titleOf=n=>myT[NAMES.indexOf(n)%myT.length];
+$("#meNames").innerHTML=NAMES.map((n,j)=>`<input type="radio" name="me" id="me-${j}" value="${esc(n)}"><label for="me-${j}"><small>${esc(titleOf(n))}</small>${esc(n)}</label>`).join("");
 $("#gate").addEventListener("change",()=>$("#gerr").textContent="");
 $("#gate").addEventListener("submit",e=>{
   e.preventDefault();
@@ -509,7 +515,7 @@ $("#gate").addEventListener("submit",e=>{
 });
 function rEnter(){
   if(!rMe)return go(0);
-  $("#rWho").textContent=rMe+"님의 룰렛";$("#rRes").innerHTML="";$("#rerr").textContent="";$("#rNext").hidden=true;
+  $("#rWho").textContent=titleOf(rMe)+" "+rMe+"님의 룰렛";$("#rRes").innerHTML="";$("#rerr").textContent="";$("#rNext").hidden=true;
   const sv=saved();
   if(sv&&sv.name===rMe&&LOT[sv.lot]){setAng(angFor(sv.lot));showRes(sv.lot,false)}
   else{spinBtn.disabled=false;$("#spinNav").hidden=false}
