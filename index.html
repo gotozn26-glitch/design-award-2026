@@ -104,6 +104,23 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 .modal .box{background:var(--paper);color:var(--pen);border-radius:14px;padding:26px;max-width:380px;width:100%;text-align:center}
 .modal .box .nav{margin-top:18px}
 .modal .ghost{color:var(--pen);border-color:#2b2a3340}
+.gate{max-width:380px;margin:8px auto 0;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.gate{max-width:520px}
+.names{justify-content:center;gap:8px}
+.names label{border:1.5px solid #ffffff40;color:var(--ink);padding:9px 16px;font-size:16px}
+.names input:checked+label{background:var(--gold);border-color:var(--gold);color:#4a070c}
+.who{text-align:center;color:var(--gold);font-family:"Gowun Batang",serif;font-size:19px;margin:0 0 4px}
+.who button{font:14px "Gowun Dodum",sans-serif;color:var(--mute);background:none;border:0;text-decoration:underline;cursor:pointer;margin-left:8px;min-height:32px}
+.wheelbox{position:relative;width:min(340px,80vw);aspect-ratio:1;margin:14px auto 0}
+.wheelbox>svg{display:block;width:100%;height:100%}
+#wheel{transform-origin:50% 50%;filter:drop-shadow(0 22px 30px #000a)}
+.wheelbox>svg.pin{position:absolute;left:50%;top:-10px;width:30px;height:40px;transform:translateX(-50%);z-index:1;filter:drop-shadow(0 3px 4px #0008)}
+.result{margin:22px auto 0;max-width:420px;text-align:center;background:var(--paper);color:var(--pen);border-radius:10px;padding:24px 20px;box-shadow:0 20px 40px -16px #000c;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.result.win{background:linear-gradient(180deg,#fff6dc,#f2d79a)}
+.result h2{font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(26px,5vw,34px);line-height:1.2;margin:0 0 8px;color:var(--red)}
+.result p{margin:0}
+.result .sm{color:#6c6355;font-size:14px;margin-top:12px}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
 [hidden]{display:none!important}
 @media(max-width:600px){.sheet{padding:22px 18px 18px}.hand{font-size:26px}.chips label{padding:5px 10px;font-size:14px}}
 .ride{position:fixed;left:0;bottom:max(6px,env(safe-area-inset-bottom,0px));width:clamp(190px,26vw,300px);z-index:0;pointer-events:none;animation:ride 16s linear infinite;will-change:transform}
@@ -118,7 +135,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 .tw{animation:tw .9s ease-in-out infinite alternate}
 .tw:nth-child(2){animation-delay:-.3s}.tw:nth-child(3){animation-delay:-.6s}
 @keyframes tw{from{opacity:.15}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.ride{animation:none;left:auto;right:12px}.ride *{animation:none!important}.paper,.half.r,.q.b,.q::after,.sheet,.toast{transition-duration:.01s!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){.result{animation:none}.ride{animation:none;left:auto;right:12px}.ride *{animation:none!important}.paper,.half.r,.q.b,.q::after,.sheet,.toast{transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
 </head>
 <body>
@@ -168,7 +185,18 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
  </g>
 </svg></div>
 <main>
-  <section data-step="1">
+  <section data-step="0" hidden>
+    <p class="script">Welcome</p>
+    <h1>2026 디자인팀 어워드</h1>
+    <p class="lead">먼저 내 이름을 골라 주세요. 이름은 마지막 룰렛에만 쓰여요.<br>칭찬 쪽지와 앙케이트에는 이름이 기록되지 않아요.</p>
+    <form class="gate" id="gate" novalidate>
+      <div class="chips names" id="meNames" role="radiogroup" aria-label="내 이름"></div>
+      <p class="err" id="gerr" role="alert" style="text-align:center;color:#ffb3a8"></p>
+      <div class="nav" style="margin-top:4px"><button class="btn gold" type="submit">입장하기</button></div>
+    </form>
+  </section>
+
+  <section data-step="1" hidden>
     <p class="script">Thank you, 2026</p>
     <h1>2026, 칭찬하고 싶은 팀메이트를 적어주세요</h1>
     <p class="lead">쪽지는 몇 장이든 보낼 수 있어요. 보내는 사람은 기록되지 않아요.</p>
@@ -207,11 +235,29 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
     </div>
     <div class="locked" id="locked" hidden>
       <p>앙케이트는 이미 제출했어요. 고마워요!</p>
-      <div class="nav"><button type="button" class="btn gold" data-go="3">마지막 쪽지 보기</button><button type="button" class="btn ghost" data-go="1">칭찬 쪽지 더 쓰기</button></div>
+      <div class="nav"><button type="button" class="btn gold" data-go="3">룰렛 돌리러 가기</button><button type="button" class="btn ghost" data-go="1">칭찬 쪽지 더 쓰기</button></div>
     </div>
   </section>
 
   <section data-step="3" hidden>
+    <p class="script">Lucky draw</p>
+    <h1>마지막으로, 연말 룰렛</h1>
+    <p class="lead">11장 중 2장이 배민 상품권 5만 원이에요. 한 사람당 한 번만 돌릴 수 있어요.</p>
+    <p class="test" id="rTest" hidden>룰렛 서버가 아직 연결되지 않아 테스트 모드예요. 결과가 기록되지 않고 다시 돌릴 수 있어요.</p>
+    <div id="rBox">
+      <p class="who"><span id="rWho"></span><button type="button" id="rOut">내 이름이 아니에요</button></p>
+      <div class="wheelbox">
+        <svg class="pin" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39L3 14A12 12 0 1 1 27 14Z" fill="#f5e0b6" stroke="#4a070c" stroke-width="1.5"/><circle cx="15" cy="13" r="4.5" fill="#a3141d"/></svg>
+        <svg id="wheel" viewBox="-100 -100 200 200" role="img" aria-label="당첨 2칸, 꽝 9칸인 룰렛"></svg>
+      </div>
+      <p class="err" id="rerr" role="alert" style="text-align:center;color:#ffb3a8"></p>
+      <div class="nav" id="spinNav"><button class="btn gold" id="spin" type="button">룰렛 돌리기</button></div>
+      <div id="rRes" aria-live="polite"></div>
+      <div class="nav" id="rNext" hidden><button class="btn ghost" data-go="4" type="button">마지막 쪽지 보기</button></div>
+    </div>
+  </section>
+
+  <section data-step="4" hidden>
     <div class="end">
       <div>
         <div class="card" id="card" role="button" tabindex="0" aria-label="문장 다시 뽑기">
@@ -264,7 +310,8 @@ const chips=(name,cls)=>NAMES.map((n,j)=>`<input type="radio" name="${name}" id=
 function go(n){
   document.querySelectorAll("[data-step]").forEach(s=>s.hidden=s.dataset.step!=n);
   if(n==2){const done=surveyLive&&store.get(LOCK)==="1";$("#surveyWrap").hidden=done;$("#locked").hidden=!done}
-  if(n==3)pick();
+  if(n==3)rEnter();
+  if(n==4)pick();
   scrollTo(0,0);
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(+b.dataset.go)});
@@ -355,7 +402,7 @@ $("#card").addEventListener("click",pick);
 $("#card").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
 
 /* ===== 눈 + 반짝이 ===== */
-const cv=$("#snow"),cx=cv.getContext("2d");let fl=[],sp=[],W=0,H=0,t=0;
+const cv=$("#snow"),cx=cv.getContext("2d");let fl=[],sp=[],cf=[],W=0,H=0,t=0;
 const mk=any=>({x:Math.random()*W,y:any?Math.random()*H:-8,r:Math.random()*2+.4,s:Math.random()*.5+.3,w:Math.random()*6.28,a:Math.random()*.55+.25,g:Math.random()<.18});
 const mks=()=>({x:Math.random()*W,y:Math.random()*H*.9,r:Math.random()*7+4,p:Math.random()*6.28,v:Math.random()*.02+.01});
 function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);fl=Array.from({length:Math.min(320,Math.round(W*H/5000))},()=>mk(true));sp=Array.from({length:Math.min(16,Math.round(W*H/60000)+5)},mks);if(reduce)frame()}
@@ -369,6 +416,7 @@ function frame(){
   cx.fillStyle="#f3d9a6";cx.shadowColor="#f3d9a6";cx.shadowBlur=10;
   for(const s of sp){const k=reduce?.8:(Math.sin(s.p+t*s.v)+1)/2;cx.globalAlpha=.15+.85*k;star(s.x,s.y,s.r*(.6+.4*k))}
   cx.shadowBlur=0;
+  if(cf.length){cf=cf.filter(p=>p.y<H+20);cx.globalAlpha=1;for(const p of cf){p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}}
   if(!reduce)requestAnimationFrame(frame);
 }
 addEventListener("resize",size);size();if(!reduce)frame();
@@ -430,8 +478,77 @@ function firstTouch(){
 addEventListener("pointerdown",firstTouch,true);addEventListener("keydown",firstTouch,true);
 document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(musicOn)ac.resume()});
 
-go(1);
-setTimeout(openNote,reduce?0:700);
+/* ===== 룰렛: 11장 중 당첨 2장. 결과는 Apps Script 서버(roulette.gs)에 저장 ===== */
+const RURL=""; /* roulette.gs 를 웹 앱으로 배포한 주소(…/exec) */
+const SEG=["L1","L2","W1","L3","L4","L5","L6","W2","L7","L8","L9"],SA=360/SEG.length;
+const LOT={W1:["주문 접수 완료!","배민 상품권 5만 원이 지금 당신에게 배달 중이에요"],W2:["오늘 저녁은 치킨 확정!","배민 상품권 5만 원 당첨"],
+ L1:["꽝!","최소 주문 금액을 못 채웠어요"],L2:["꽝!","라이더님이 길을 잃었어요… 2027년 도착 예정"],L3:["꽝!","오늘의 메뉴: 아쉬움 한 그릇, 미련 곱빼기"],
+ L4:["꽝!","장바구니에 담아만 두세요"],L5:["꽝!","영수증만 드릴게요. 결제 금액 0원"],L6:["꽝!","쿠폰이 만료됐어요… 사실 처음부터 없었어요"],
+ L7:["꽝!","배달 완료! 그런데 사진 속 문 앞이 비어 있어요"],L8:["꽝!","대신 옆자리 동료의 박수 세 번을 드려요"],L9:["꽝!","운을 아껴 뒀네요. 2027년에 몰아서 쓰세요"]};
+const RK="award2026-roulette",wheel=$("#wheel"),spinBtn=$("#spin");
+let ang=0,spinning=false;
+$("#rTest").hidden=!!RURL;
+const pt=(a,r)=>[(r*Math.sin(a*Math.PI/180)).toFixed(2),(-r*Math.cos(a*Math.PI/180)).toFixed(2)];
+wheel.innerHTML='<circle r="99" fill="#e8c890"/>'+SEG.map((l,i)=>{
+  const a=i*SA,[x1,y1]=pt(a,94),[x2,y2]=pt(a+SA,94),[tx,ty]=pt(a+SA/2,66),w=l[0]==="W";
+  return `<path d="M0 0L${x1} ${y1}A94 94 0 0 1 ${x2} ${y2}Z" fill="${w?"#f5e0b6":["#a3141d","#7d0f17","#5c0a10"][i%3]}" stroke="#e8c890" stroke-width=".8"/>`
+   +`<text x="${tx}" y="${ty}" transform="rotate(${a+SA/2} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-family="Gowun Batang,serif" font-weight="700" font-size="${w?10:12}" fill="${w?"#4a070c":"#fbefe2"}">${w?"5만원":"꽝"}</text>`;
+}).join("")+'<circle r="15" fill="#2a0306" stroke="#e8c890" stroke-width="2"/><circle r="4" fill="#e8c890"/>';
+const setAng=a=>{ang=a;wheel.style.transform=`rotate(${a}deg)`};
+const angFor=lot=>{const i=SEG.indexOf(lot);return ((360-(i+.5)*SA)%360+360)%360};
+function saved(){try{return JSON.parse(store.get(RK)||"null")}catch(e){return null}}
+const MEK="award2026-me";
+let rMe=NAMES.includes(store.get(MEK))?store.get(MEK):"";
+$("#meNames").innerHTML=chips("me");
+$("#gate").addEventListener("change",()=>$("#gerr").textContent="");
+$("#gate").addEventListener("submit",e=>{
+  e.preventDefault();
+  const c=$("#gate input:checked");
+  if(!c){$("#gerr").textContent="내 이름을 골라 주세요";return}
+  rMe=c.value;store.set(MEK,rMe);go(1);setTimeout(openNote,reduce?0:700);
+});
+function rEnter(){
+  if(!rMe)return go(0);
+  $("#rWho").textContent=rMe+"님의 룰렛";$("#rRes").innerHTML="";$("#rerr").textContent="";$("#rNext").hidden=true;
+  const sv=saved();
+  if(sv&&sv.name===rMe&&LOT[sv.lot]){setAng(angFor(sv.lot));showRes(sv.lot,false)}
+  else{spinBtn.disabled=false;$("#spinNav").hidden=false}
+}
+$("#rOut").addEventListener("click",()=>{if(spinning)return;rMe="";store.set(MEK,"");store.set(RK,"");$("#gate").reset();go(0)});
+function showRes(lot,fresh,repeat){
+  const w=lot[0]==="W",[h,m]=LOT[lot]||["꽝!",""];
+  $("#spinNav").hidden=true;
+  $("#rRes").innerHTML=`<div class="result${w?" win":""}"><h2>${esc(h)}</h2><p>${esc(m)}</p>`
+   +(w?`<p class="sm">${esc(rMe)}님, 축하해요! 상품권은 따로 보내드릴게요.</p>`:"")
+   +(repeat?`<p class="sm">이미 돌린 룰렛이라 처음 결과를 보여드려요.</p>`:"")+`</div>`;
+  $("#rNext").hidden=false;
+  if(w&&fresh&&!reduce)for(let k=0;k<160;k++)cf.push({x:W/2+(Math.random()-.5)*80,y:H*.5,vx:(Math.random()-.5)*12,vy:-Math.random()*12-4,a:Math.random()*6,va:(Math.random()-.5)*.3,s:Math.random()*8+6,c:["#e8c890","#f5e0b6","#ffffff","#a3141d","#2f6b3a"][k%5]});
+}
+async function draw(name){
+  if(!RURL){await new Promise(r=>setTimeout(r,900));return {ok:true,lot:SEG[Math.floor(Math.random()*SEG.length)]}}
+  const r=await fetch(RURL,{method:"POST",body:JSON.stringify({name})});
+  return r.json();
+}
+spinBtn.addEventListener("click",async()=>{
+  if(spinning||!rMe)return;
+  spinning=true;spinBtn.disabled=true;spinBtn.textContent="돌아가는 중…";$("#rerr").textContent="";$("#rOut").hidden=true;
+  let res=null,err=null;
+  const req=draw(rMe).then(j=>res=j,e=>err=e);
+  if(!reduce){let last=performance.now();await new Promise(done=>{(function f(t){setAng(ang+(t-last)*.72);last=t;if(res||err)done();else requestAnimationFrame(f)})(last)})}
+  await req;
+  const fail=msg=>{$("#rerr").textContent=msg;spinning=false;spinBtn.disabled=false;spinBtn.textContent="룰렛 돌리기";$("#rOut").hidden=false};
+  if(err||!res)return fail("연결이 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요.");
+  if(!res.ok)return fail(res.error==="name"?"명단에 없는 이름이에요.":res.error==="empty"?"제비가 모두 뽑혔어요.":"잠시 후 다시 눌러 주세요.");
+  const base=angFor(res.lot)+(Math.random()-.5)*SA*.6;
+  let T=ang+1080;T+=((base-T)%360+360)%360;
+  if(reduce)setAng(T);
+  else{const a0=ang,D=3*(T-a0)/.72;await new Promise(done=>{const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/D);setAng(a0+(T-a0)*(1-(1-k)**3));if(k<1)requestAnimationFrame(f);else done()})(t0)})}
+  spinning=false;spinBtn.textContent="룰렛 돌리기";$("#rOut").hidden=false;
+  if(RURL)store.set(RK,JSON.stringify({name:rMe,lot:res.lot}));
+  showRes(res.lot,true,!!res.repeat);
+});
+
+if(rMe){go(1);setTimeout(openNote,reduce?0:700)}else go(0);
 }
 </script>
 </body>
