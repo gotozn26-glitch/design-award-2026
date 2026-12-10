@@ -217,13 +217,13 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
           <label class="lbl" for="reason">칭찬하는 이유</label>
           <textarea id="reason" maxlength="500" placeholder="마감 전날 밤, 말없이 시안 정리해 준 거 다 알아요."></textarea>
           <p class="err" id="perr" role="alert"></p>
-          <div class="row"><span class="lbl" id="rcount">0 / 500</span><button class="btn red" id="send" type="submit">칭찬하기</button></div>
+          <div class="row"><span class="lbl" id="rcount">0 / 500</span><button class="btn red" id="send" type="submit">칭찬 보내기</button></div>
         </form>
       </div>
     </div>
     <p class="hint" id="hint">쪽지를 눌러 펼쳐보세요</p>
     <p class="count" id="sent" hidden></p>
-    <div class="nav"><button type="button" class="btn next" data-go="2"><span>앙케이트로</span><svg width="36" height="10" viewBox="0 0 36 10" aria-hidden="true"><path d="M0 5h34M29 1l5 4-5 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
+    <div class="nav"><button type="button" class="btn next" id="toSurvey" data-go="2"><span>앙케이트로</span><svg width="36" height="10" viewBox="0 0 36 10" aria-hidden="true"><path d="M0 5h34M29 1l5 4-5 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
   </section>
 
   <section data-step="2" hidden>
@@ -283,6 +283,13 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
     <div class="nav"><button type="button" class="btn ghost" id="mno">다시 볼게요</button><button type="button" class="btn red" id="myes">제출하기</button></div>
   </div>
 </div>
+<div class="modal" id="dmodal" hidden role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="box">
+    <p id="dt" style="font-size:18px;margin:0 0 6px"><b>아직 보내지 않은 칭찬이 있어요</b></p>
+    <p style="margin:0;color:#6c6355">쓰신 쪽지를 보내고 앙케이트로 넘어갈까요?</p>
+    <div class="nav"><button type="button" class="btn ghost" id="dno">안 보내고 넘어가기</button><button type="button" class="btn red" id="dyes">보내고 넘어가기</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -331,7 +338,7 @@ showCount();
 let rt;
 function openNote(){
   if(paper.classList.contains("open"))return;
-  paper.classList.add("open");paper.removeAttribute("tabindex");paper.removeAttribute("role");paper.removeAttribute("aria-label");hint.textContent="다 적었으면 칭찬하기를 눌러주세요";
+  paper.classList.add("open");paper.removeAttribute("tabindex");paper.removeAttribute("role");paper.removeAttribute("aria-label");hint.textContent="다 적었으면 칭찬 보내기를 눌러주세요";
   clearTimeout(rt);rt=setTimeout(()=>{if(paper.classList.contains("open"))paper.classList.add("ready")},reduce?30:1150);
 }
 function closeNote(msg){
@@ -344,11 +351,10 @@ paper.addEventListener("keydown",e=>{if(e.target===paper&&(e.key==="Enter"||e.ke
 $("#fold").addEventListener("click",()=>closeNote());
 reason.addEventListener("input",()=>{$("#rcount").textContent=reason.value.length+" / 500";perr.textContent=""});
 form.addEventListener("change",()=>perr.textContent="");
-form.addEventListener("submit",async e=>{
-  e.preventDefault();
+async function sendPraise(){
   const to=form.querySelector("input[name=to]:checked"),why=reason.value.trim();
-  if(!to){perr.textContent="누구를 칭찬할지 골라주세요";return}
-  if(why.length<2){perr.textContent="칭찬 이유를 한 줄만 적어주세요";reason.focus();return}
+  if(!to){perr.textContent="누구를 칭찬할지 골라주세요";return false}
+  if(why.length<2){perr.textContent="칭찬 이유를 한 줄만 적어주세요";reason.focus();return false}
   const b=$("#send");b.disabled=true;b.textContent="보내는 중…";
   try{
     await post(PRAISE.formId,{[PRAISE.name]:to.value,[PRAISE.reason]:why});
@@ -356,9 +362,23 @@ form.addEventListener("submit",async e=>{
     const who=to.value;form.reset();$("#rcount").textContent="0 / 500";
     closeNote("한 장 더 쓰려면 쪽지를 다시 눌러주세요");
     toast(who+"님에게 칭찬 쪽지를 보냈어요");
-  }catch(x){perr.textContent="보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요."}
-  finally{b.disabled=false;b.textContent="칭찬하기"}
+    return true;
+  }catch(x){perr.textContent="보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.";return false}
+  finally{b.disabled=false;b.textContent="칭찬 보내기"}
+}
+form.addEventListener("submit",e=>{e.preventDefault();sendPraise()});
+/* 안 보낸 쪽지가 있으면 앙케이트로 넘어가기 전에 물어보기 */
+const dmodal=$("#dmodal");
+$("#toSurvey").addEventListener("click",e=>{
+  if(!reason.value.trim())return;
+  e.stopPropagation();dmodal.hidden=false;$("#dyes").focus();
 });
+$("#dno").addEventListener("click",()=>{dmodal.hidden=true;go(2)});
+$("#dyes").addEventListener("click",async()=>{
+  dmodal.hidden=true;
+  if(await sendPraise())go(2);else openNote();
+});
+dmodal.addEventListener("keydown",e=>{if(e.key==="Escape")dmodal.hidden=true});
 
 /* ===== 앙케이트 ===== */
 $("#testNote").hidden=surveyLive;
