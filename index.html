@@ -130,7 +130,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 #wheel{transform-origin:50% 50%;filter:drop-shadow(0 22px 30px #000a)}
 .gauge{width:min(300px,78vw);margin:16px auto 4px;text-align:center}
 .gauge .bar{position:relative;height:14px;border-radius:99px;background:#2a0306;border:1px solid #e8c89088;overflow:hidden}
-.gauge .zone{position:absolute;z-index:1;top:0;bottom:0;left:34%;width:12%;background:repeating-linear-gradient(45deg,#fff8 0 3px,#fff2 3px 6px);border-left:2px solid #fff;border-right:2px solid #fff;box-shadow:0 0 6px #ffd15c}
+.gauge .zone{position:absolute;z-index:1;top:0;bottom:0;left:80%;width:4%;background:repeating-linear-gradient(45deg,#fff8 0 3px,#fff2 3px 6px);border-left:2px solid #fff;border-right:2px solid #fff;box-shadow:0 0 6px #ffd15c}
 .gauge .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#e8c890,#ffd15c 40%,#ff7a3d 75%,#d9142b)}
 .gauge .ticks{position:relative;display:flex;justify-content:space-between;font-size:11px;opacity:.7;margin-top:4px}
 .gauge .msg{min-height:1.4em;font-size:13px;margin-top:4px;color:#ffd77a}
@@ -274,7 +274,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
         <svg class="lights" id="lights" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
       </div>
       <p class="err" id="rerr" role="alert" style="text-align:center;color:#ffb3a8"></p>
-      <div id="spinNav"><div class="gauge" aria-hidden="true"><div class="bar"><div class="zone"></div><div class="fill" id="gfill"></div></div><div class="ticks"><span>살살</span><span style="position:absolute;left:40%;transform:translateX(-50%);color:#ffd77a">★ 황금 구간</span><span>세게</span></div><p class="msg" id="gmsg">꾹 눌렀다 떼세요. 황금 구간을 노려 보세요 👀</p></div>
+      <div id="spinNav"><div class="gauge" aria-hidden="true"><div class="bar"><div class="zone" id="gzone"></div><div class="fill" id="gfill"></div></div><div class="ticks"><span>살살</span><span id="gstar" style="position:absolute;left:82%;transform:translateX(-50%);color:#ffd77a;white-space:nowrap">★</span><span>세게</span></div><p class="msg" id="gmsg">꾹 눌렀다 떼세요. 움직이는 ★ 황금 구간에서 떼면… 👀</p></div>
       <div class="nav"><button class="btn gold" id="spin" type="button">꾹 눌러서 돌리기</button></div></div>
       <div id="rRes" aria-live="polite"></div>
       <div class="nav" id="rNext" hidden><button class="btn ghost" data-go="4" type="button">마지막 쪽지 보기</button></div>
@@ -561,7 +561,7 @@ function rEnter(){
   $("#rWho").textContent=titleOf(rMe)+" "+rMe+"님의 룰렛";$("#rRes").innerHTML="";$("#rerr").textContent="";$("#rNext").hidden=true;
   const sv=saved();
   if(sv&&sv.name===rMe&&LOT[sv.lot]){setAng(angFor(sv.lot));showRes(sv.lot,false)}
-  else{spinBtn.disabled=false;$("#spinNav").hidden=false;$("#gfill").style.width="0";$("#gmsg").textContent="꾹 눌렀다 떼세요. 황금 구간을 노려 보세요 👀"}
+  else{spinBtn.disabled=false;$("#spinNav").hidden=false;$("#gfill").style.width="0";$("#gmsg").textContent="꾹 눌렀다 떼세요. 움직이는 ★ 황금 구간에서 떼면… 👀"}
 }
 $("#rOut").addEventListener("click",()=>{if(spinning)return;rMe="";store.set(MEK,"");store.set(RK,"");$("#gate").reset();go(0)});
 function showRes(lot,fresh,repeat){
@@ -578,7 +578,11 @@ async function draw(name,sweet){
   const r=await fetch(RURL,{method:"POST",body:JSON.stringify({name,sweet})});
   return r.json();
 }
-const gfill=$("#gfill"),gmsg=$("#gmsg"),ZONE=[.34,.46];
+const gfill=$("#gfill"),gmsg=$("#gmsg"),gzone=$("#gzone"),gstar=$("#gstar"),ZW=.04;
+let zl=.8;
+(function zf(t){ // 황금 구간이 끝 쪽(74~94%)에서 불규칙하게 움직임
+  if(!$("#spinNav").hidden&&!spinning){zl=reduce?.8:.82+.07*Math.sin(t/260)+.03*Math.sin(t/97)-ZW/2;gzone.style.left=zl*100+"%";gstar.style.left=(zl+ZW/2)*100+"%"}
+  requestAnimationFrame(zf)})(0);
 let chg=null;
 function chargeStart(e){
   if(spinning||!rMe||chg||spinBtn.disabled)return;
@@ -588,8 +592,8 @@ function chargeStart(e){
 }
 function chargeEnd(){
   if(!chg)return;const p=Math.max(.06,chg.p);chg=null;spinBtn.classList.remove("hold");
-  const sweet=p>=ZONE[0]&&p<=ZONE[1];
-  gmsg.textContent=sweet?"✨ 완벽한 타이밍! 행운 버프가 붙었어요":p<ZONE[0]?"살살 돌렸어요":p>=1?"최대 파워! 룰렛이 날아갈 것 같아요":"세게 돌렸어요";
+  const sweet=p>=zl&&p<=zl+ZW,near=!sweet&&p>zl-.04&&p<zl+ZW+.04;
+  gmsg.textContent=sweet?"✨ 말도 안 돼! 완벽한 타이밍, 행운 버프가 붙었어요":near?"으악, 아깝다! 한 끗 차이였어요":p<.5?"살살 돌렸어요":p>=1?"최대 파워! 룰렛이 날아갈 것 같아요":"세게 돌렸어요";
   spin(p,sweet);
 }
 spinBtn.addEventListener("pointerdown",chargeStart);
