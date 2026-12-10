@@ -24,7 +24,8 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:clamp(28p
 .script{font-family:"Pinyon Script",cursive;font-size:clamp(34px,6vw,52px);line-height:1;color:var(--gold);text-align:center;margin:0;text-shadow:0 0 24px #e8c89055}
 h1{font-family:"Gowun Batang",serif;font-weight:400;color:#fff4e6;font-size:clamp(28px,5.4vw,44px);line-height:1.2;letter-spacing:-.02em;text-align:center;text-wrap:balance;margin:12px 0 8px}
 .script.big{font-size:clamp(50px,10vw,80px);font-weight:400;letter-spacing:0;padding-top:.1em}
-.sub{font-family:"Gowun Batang",serif;font-size:clamp(18px,3.4vw,22px);color:#fff4e6;text-align:center;margin:14px 0 18px}
+.sub{font-family:"Pinyon Script",cursive;font-size:clamp(26px,4.4vw,34px);line-height:1;color:#fff;text-align:center;margin:0 0 6px}
+.script.big+.lead{margin-top:16px}
 .lead{text-align:center;color:var(--mute);margin:0 0 20px}
 .stage{display:grid;place-items:center;perspective:1700px;padding:8px 0}
 .paper{position:relative;width:var(--W);height:var(--H);transform-style:preserve-3d;transform:translate(25%,25%) rotate(-7deg);transition:transform 1s cubic-bezier(.5,0,.3,1);cursor:pointer}
@@ -191,8 +192,8 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 </svg></div>
 <main>
   <section data-step="0" hidden>
+    <p class="sub">Thank you</p>
     <h1 class="script big">2026 Last Event</h1>
-    <p class="sub">연말 선물이 도착했어요</p>
     <p class="lead">먼저 내 이름을 골라 주세요. 이름은 마지막 룰렛에만 쓰여요.<br>칭찬 쪽지와 앙케이트에는 이름이 기록되지 않아요.</p>
     <form class="gate" id="gate" novalidate>
       <div class="chips names" id="meNames" role="radiogroup" aria-label="내 이름"></div>
