@@ -30,7 +30,9 @@ h1{font-family:"Gowun Batang",serif;font-weight:400;color:#fff4e6;font-size:clam
 .stage{display:grid;place-items:center;perspective:1700px;padding:8px 0;transition:margin 1s cubic-bezier(.5,0,.3,1)}
 .stage:has(.paper:not(.open)){margin:calc(var(--H) / -4 + 24px) 0 calc(var(--H) / -4 + 24px)}
 .paper{position:relative;width:var(--W);height:var(--H);transform-style:preserve-3d;transform:translate(25%,25%) rotate(-7deg);transition:transform 1s cubic-bezier(.5,0,.3,1);cursor:pointer}
-.paper.open{transform:none;cursor:default}
+.paper.open{transform:none;cursor:default;pointer-events:auto}
+.stage{pointer-events:none} /* 접힌 쪽지 영역이 아래 버튼을 덮어 클릭을 막지 않게 */
+.nav{position:relative;z-index:2}
 .paper:not(.open){pointer-events:none}
 .paper:not(.open) .half.l .q.t{pointer-events:auto}
 .paper:focus-visible{outline:none}.paper:focus-visible .half.l .q.t{outline:3px solid var(--gold);outline-offset:6px}
@@ -79,7 +81,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 .count{text-align:center;font-size:15px;margin:0}
 .count b{color:var(--gold)}
 .nav{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--paper);color:var(--pen);padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px #0008;opacity:0;transition:.3s;z-index:5;max-width:calc(100vw - 32px);text-align:center}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--paper);color:var(--pen);padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px #0008;opacity:0;transition:.3s;z-index:5;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .bar{position:sticky;top:0;z-index:3;background:#4a070cf7;padding:10px 0;margin-bottom:12px}
 .bar .row{font-size:14px;color:var(--mute)}
