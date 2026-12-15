@@ -146,6 +146,10 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 .result .sm{color:#6c6355;font-size:14px;margin-top:12px}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 [hidden]{display:none!important}
+.snd{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:4;width:40px;height:40px;border-radius:50%;border:1px solid #e8c89066;background:#2a0306b3;color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s,color .2s}
+.snd:hover{background:var(--gold);color:#4a070c}
+.snd:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.snd .off{display:none}.snd[aria-pressed="false"] .off{display:block}.snd[aria-pressed="false"] .wave{display:none}
 @media(max-width:600px){.sheet{padding:22px 18px 18px}.hand{font-size:26px}.chips label{padding:5px 10px;font-size:14px}}
 .ride{position:fixed;left:0;bottom:max(6px,env(safe-area-inset-bottom,0px));width:clamp(190px,26vw,300px);z-index:0;pointer-events:none;animation:ride 16s linear infinite;will-change:transform}
 .ride svg{display:block;width:100%;height:auto;overflow:visible}
@@ -258,7 +262,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
       </form>
     </div>
     <div class="locked" id="locked" hidden>
-      <p>앙케이트는 이미 제출했어요. 고마워요!</p>
+      <p>앙케이트는 이름당 한 번만 낼 수 있어요. 이미 제출해 주셨어요, 고마워요!</p>
       <div class="nav"><button type="button" class="btn gold" data-go="3">룰렛 돌리러 가기</button><button type="button" class="btn ghost" data-go="1">칭찬 쪽지 더 쓰기</button></div>
     </div>
   </section>
@@ -311,14 +315,15 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<button type="button" class="snd" id="snd" aria-pressed="true" aria-label="캐롤 소리 끄기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".15"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M3 21L21 3"/></svg></button>
 
 <script>
 {
 /* ===== 설정: 구글폼 연결 ===== */
 const NAMES=["노세화","김진아","전성욱","전혜정","안지은","김지은","윤지민","심은영","안영채","남혜린","이소민"];
-const PRAISE={formId:"1FAIpQLSeHvooCDoIk2QWqOHNVWd0l7iOB2OOqy10KEivk9UOLetA4LQ",name:"entry.961387008",reason:"entry.2017008806"};
+const PRAISE={formId:"1FAIpQLSeCIoPy58s69BL0gJdhKzMqm-Oc5lLfTDx8JlfXxc1z0VRI5g",name:"entry.1485759186",reason:"entry.409090945"};
 /* 앙케이트 폼: formId(…/d/e/ 뒤의 값)와 문항 18개의 entry 번호를 순서대로 */
-const SURVEY={formId:"1FAIpQLScILUs3TZLlteCCvimiLOu0nELwsCJ7pKM0ovTFAJLXyFhlJA",entries:["entry.243667997","entry.1689445915","entry.1676536174","entry.694264962","entry.1022335664","entry.1317558236","entry.1744286312","entry.61079943","entry.82838428","entry.327522281","entry.2073477196","entry.1784992319","entry.1361776508","entry.447548027","entry.519867795","entry.1084478025","entry.407744610","entry.93143239"]};
+const SURVEY={formId:"1FAIpQLSc-xI3nWdIixAhstr3BiafEbsH0vMe7WXKUYYu1HN-SDMS8OQ",entries:["entry.1504230222","entry.851682940","entry.1276715158","entry.989542426","entry.652918766","entry.1790580318","entry.600707018","entry.1226301059","entry.1624316044","entry.1406094505","entry.1290213940","entry.583142979","entry.357968337","entry.258275680","entry.576568730","entry.930862896","entry.1802573463","entry.1019345241"]};
 
 const QS=["이 사람 없으면 우리 팀 웃음 지분 50%가 사라진다?!", "모르는 게 없는 척척박사! \"그거 OO님한테 물어봐~\" 할 때 그 OO님은?", "메시지 보내자마자 답이 오는, 혹시 메신저랑 한 몸인 사람은?", "분명 같은 날 업무 받았는데 혼자 2배속으로 사는 사람은?", "분위기가 얼어붙었을 때 녹여주는 따뜻한 인간 난로는?", "티 안 내고 다 해놓는, 우리 팀 우렁각시는?", "작년의 그 사람과 올해의 그 사람이 다른 사람 같다! 레벨업 1위는?", "점심 메뉴 결정을 믿고 맡길 수 있는 사람은?", "\"그거 요즘 유행이래~\" 하면 이미 3주 전에 해본 사람은?", "책상(혹은 바탕화면) 정리 상태로 MBTI J가 확실한 사람은?", "회식 1차부터 텐션이 이미 3차인 사람은?", "무인도에 떨어지면 불도 피우고 집도 짓고 탈출선까지 만들 것 같은 사람은?", "\"나 사실 퇴사하고 사업할 거야\"라고 하면 투자하고 싶은 사람은?", "출근하는 건데 화보 촬영 가는 것처럼 매일매일 반짝반짝한 사람은?", "간식 창고 문턱이 닳도록 드나드는 VVIP는?", "다음 생에도… 아니 내년에도 같은 팀 하고 싶은 사람은?"];
 const TQS=["올해 우리 팀이 가장 빛났던 순간은?", "올해 나(혹은 팀)의 대소사~"];
@@ -342,7 +347,7 @@ const chips=(name,cls)=>NAMES.map((n,j)=>`<input type="radio" name="${name}" id=
 /* ===== 단계 이동 ===== */
 function go(n){
   document.querySelectorAll("[data-step]").forEach(s=>s.hidden=s.dataset.step!=n);
-  if(n==2){const done=surveyLive&&store.get(LOCK)==="1";$("#surveyWrap").hidden=done;$("#locked").hidden=!done}
+  if(n==2)surveyEnter();
   if(n==3)rEnter();
   if(n==4)pick();
   scrollTo(0,0);
@@ -416,6 +421,14 @@ function progress(){
   $("#prog").textContent=n+" / "+TOTAL+" 응답";$("#progBar").style.width=(n/TOTAL*100)+"%";$("#serr").textContent="";
 }
 sform.addEventListener("input",progress);sform.addEventListener("change",progress);
+/* 이름당 한 번: 이 브라우저 기록으로 먼저 가리고, 서버 명단으로 한 번 더 확인 */
+function setLocked(done){$("#surveyWrap").hidden=done;$("#locked").hidden=!done}
+async function surveyEnter(){
+  if(!rMe)return go(0);
+  setLocked(surveyLive&&store.get(LOCK)===rMe);
+  if(!surveyLive||!RURL)return;
+  try{const me=rMe,j=await (await fetch(RURL)).json();if(me===rMe&&j.ok&&(j.surveyed||[]).includes(me)){store.set(LOCK,me);setLocked(true)}}catch(x){}
+}
 const modal=$("#modal");
 sform.addEventListener("submit",e=>{
   e.preventDefault();
@@ -430,8 +443,12 @@ $("#myes").addEventListener("click",async()=>{
   const b=$("#myes");b.disabled=true;b.textContent="제출하는 중…";
   try{
     if(surveyLive){
-      const v=answers(),data={};SURVEY.entries.forEach((id,i)=>{if(v[i])data[id]=v[i]});
-      await post(SURVEY.formId,data);store.set(LOCK,"1");
+      if(!rMe){modal.hidden=true;return go(0)}
+      const r=await fetch(RURL,{method:"POST",body:JSON.stringify({action:"survey",who:rMe,answers:answers()})});
+      const j=await r.json();
+      if(!j.ok&&j.error==="dup"){store.set(LOCK,rMe);modal.hidden=true;setLocked(true);scrollTo(0,0);toast("이미 앙케이트를 제출했어요");return}
+      if(!j.ok)throw new Error(j.error||"fail");
+      store.set(LOCK,rMe);
     }
     modal.hidden=true;go(3);
   }catch(x){modal.hidden=true;$("#serr").textContent="제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요."}
@@ -520,12 +537,19 @@ function setMusic(v){
   musicOn=v;if(v)musicLoop();
 }
 /* 캐롤은 항상 켜짐. 브라우저가 소리 자동재생을 막아서, 화면을 처음 누르는 순간 시작합니다 */
-function firstTouch(){
+let userOff=false;
+const snd=$("#snd");
+snd.addEventListener("click",()=>{
+  userOff=!userOff;setMusic(!userOff);
+  snd.setAttribute("aria-pressed",String(!userOff));snd.setAttribute("aria-label",userOff?"캐롤 소리 켜기":"캐롤 소리 끄기");
+});
+function firstTouch(e){
+  if(userOff||(e&&e.target&&e.target.closest&&e.target.closest("#snd")))return; // 소리 버튼은 자기 클릭에서 처리
   if(!musicOn)setMusic(true);else if(ac&&ac.state!=="running")ac.resume();
   if(ac&&ac.state==="running"){removeEventListener("pointerdown",firstTouch,true);removeEventListener("keydown",firstTouch,true)}
 }
 addEventListener("pointerdown",firstTouch,true);addEventListener("keydown",firstTouch,true);
-document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(musicOn)ac.resume()});
+document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(musicOn&&!userOff)ac.resume()});
 
 /* ===== 룰렛: 11장 중 당첨 2장. 결과는 Apps Script 서버(roulette.gs)에 저장 ===== */
 const RURL="https://script.google.com/macros/s/AKfycbxqNhEF_K50I2L3L_8kPrVNWExcHw7CDEB0rHza1d7mfhlnsoSuWq09pFsVqWQW81Gr1A/exec"; /* roulette.gs 를 웹 앱으로 배포한 주소(…/exec) */
