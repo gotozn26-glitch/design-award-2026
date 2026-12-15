@@ -252,6 +252,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
     <p class="script">One more thing</p>
     <h1>우리 팀 앙케이트</h1>
     <p class="lead">0.1초 만에 떠오르는 그 사람을 골라주세요. 제출은 한 번만 할 수 있어요.</p>
+    <p class="hint" id="sCheck" hidden>제출했는지 확인하는 중이에요…</p>
     <div id="surveyWrap">
       <p class="test" id="testNote" hidden>앙케이트 폼이 아직 연결되지 않아 테스트 모드예요. 제출해도 기록되지 않고, 다시 응답할 수 있어요.</p>
       <div class="bar"><div class="row"><span id="prog">0 / 18 응답</span><span>이름은 한 명만 고를 수 있어요</span></div><div class="track"><i id="progBar"></i></div></div>
@@ -274,6 +275,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
     <p class="test" id="rTest" hidden>룰렛 서버가 아직 연결되지 않아 테스트 모드예요. 결과가 기록되지 않고 다시 돌릴 수 있어요.</p>
     <div id="rBox">
       <p class="who"><span id="rWho"></span><button type="button" id="rOut">내 이름이 아니에요</button></p>
+      <p class="hint" id="rCheck" hidden>룰렛 기록을 확인하는 중이에요…</p>
       <div class="wheelbox">
         <svg class="pin" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 39L3 14A12 12 0 1 1 27 14Z" fill="#f5e0b6" stroke="#4a070c" stroke-width="1.5"/><circle cx="15" cy="13" r="4.5" fill="#a3141d"/></svg>
         <svg id="wheel" viewBox="-100 -100 200 200" role="img" aria-label="당첨 2칸, 꽝 9칸인 룰렛"></svg>
@@ -423,11 +425,21 @@ function progress(){
 sform.addEventListener("input",progress);sform.addEventListener("change",progress);
 /* 이름당 한 번: 이 브라우저 기록으로 먼저 가리고, 서버 명단으로 한 번 더 확인 */
 function setLocked(done){$("#surveyWrap").hidden=done;$("#locked").hidden=!done}
+/* 서버에서 내 상태(앙케이트 제출 여부, 룰렛 결과) 가져오기. 실패하면 null */
+async function myStatus(){
+  if(!RURL||!rMe)return null;
+  try{const j=await (await fetch(RURL+"?name="+encodeURIComponent(rMe))).json();return j&&j.ok&&j.me?j.me:null}catch(x){return null}
+}
 async function surveyEnter(){
   if(!rMe)return go(0);
-  setLocked(surveyLive&&store.get(LOCK)===rMe);
-  if(!surveyLive||!RURL)return;
-  try{const me=rMe,j=await (await fetch(RURL)).json();if(me===rMe&&j.ok&&(j.surveyed||[]).includes(me)){store.set(LOCK,me);setLocked(true)}}catch(x){}
+  $("#sCheck").hidden=true;
+  if(!surveyLive||store.get(LOCK)===rMe)return setLocked(surveyLive);
+  // 확인이 끝날 때까지 문항 목록을 보여주지 않음
+  $("#surveyWrap").hidden=true;$("#locked").hidden=true;$("#sCheck").hidden=false;
+  const me=rMe,st=await myStatus();
+  if(me!==rMe)return;
+  $("#sCheck").hidden=true;
+  if(st&&st.surveyed){store.set(LOCK,me);setLocked(true)}else setLocked(false);
 }
 const modal=$("#modal");
 sform.addEventListener("submit",e=>{
@@ -588,10 +600,22 @@ $("#gate").addEventListener("submit",e=>{
 function rEnter(){
   if(!rMe)return go(0);
   $("#rWho").textContent=titleOf(rMe)+" "+rMe+"님의 룰렛";$("#rRes").innerHTML="";$("#rerr").textContent="";$("#rNext").hidden=true;
+  $("#rCheck").hidden=true;
   const sv=saved();
-  if(sv&&sv.name===rMe&&LOT[sv.lot]){setAng(angFor(sv.lot));showRes(sv.lot,false)}
-  else{spinBtn.disabled=false;$("#spinNav").hidden=false;$("#gfill").style.width="0";$("#gmsg").textContent="꾹 눌렀다 떼세요. 움직이는 ★ 황금 구간에서 떼면… 👀"}
+  if(sv&&sv.name===rMe&&LOT[sv.lot]){setAng(angFor(sv.lot));showRes(sv.lot,false);return}
+  // 이 기기에 기록이 없으면 서버에서 확인. 이미 돌린 사람은 돌리기 없이 처음 결과만 보여줌
+  $("#spinNav").hidden=true;spinBtn.disabled=true;
+  if(!RURL)return readySpin();
+  $("#rCheck").hidden=false;
+  const me=rMe;
+  myStatus().then(st=>{
+    if(me!==rMe||spinning)return;
+    $("#rCheck").hidden=true;
+    if(st&&st.lot&&LOT[st.lot]){store.set(RK,JSON.stringify({name:me,lot:st.lot}));setAng(angFor(st.lot));showRes(st.lot,false,true)}
+    else readySpin();
+  });
 }
+function readySpin(){spinBtn.disabled=false;$("#spinNav").hidden=false;$("#gfill").style.width="0";$("#gmsg").textContent="꾹 눌렀다 떼세요. 움직이는 ★ 황금 구간에서 떼면… 👀"}
 $("#rOut").addEventListener("click",()=>{if(spinning)return;rMe="";store.set(MEK,"");store.set(RK,"");$("#gate").reset();go(0)});
 function showRes(lot,fresh,repeat){
   const w=lot[0]==="W",[h,m]=LOT[lot]||["꽝!",""];
