@@ -301,7 +301,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
       <div id="spinNav"><div class="gauge" aria-hidden="true"><div class="bar"><div class="zone" id="gzone"></div><div class="fill" id="gfill"></div></div><div class="ticks"><span>살살</span><span id="gstar" style="position:absolute;left:82%;transform:translateX(-50%);color:#ffd77a;white-space:nowrap">★</span><span>세게</span></div><p class="msg" id="gmsg">꾹 눌렀다 떼세요. 움직이는 ★ 황금 구간에서 떼면… 👀</p></div>
       <div class="nav"><button class="btn gold" id="spin" type="button">꾹 눌러서 돌리기</button></div></div>
       <div id="rRes" aria-live="polite"></div>
-      <div class="nav" id="rNext" hidden><button class="btn ghost" data-go="4" type="button">마지막 쪽지 보기</button></div>
+      <div class="nav" id="rNext" hidden><button class="btn ghost" id="rNextBtn" data-go="4" type="button">마지막 쪽지 보기</button></div>
     </div>
   </section>
 
@@ -756,6 +756,9 @@ async function spin(pw,sweet){
 }
 
 if(rMe){const c=[...document.querySelectorAll("#meNames input")].find(i=>i.value===rMe);if(c)c.checked=true}
+/* 룰렛 주소: 결과 뒤에는 이름 선택 화면으로 (다음 사람이 바로 고를 수 있게 선택 해제) */
+if(ROULETTE_ONLY){const b=$("#rNextBtn");b.textContent="처음으로";b.removeAttribute("data-go");
+  b.addEventListener("click",()=>{document.querySelectorAll("#meNames input").forEach(i=>i.checked=false);go(0)})}
 if(NOTE_ONLY){$("#toSurveyNav").hidden=true;go(1);setTimeout(openNote,reduce?0:700)}
 else go(0); /* 항상 이름 선택부터. 이전에 고른 이름은 선택된 채로 */
 }
