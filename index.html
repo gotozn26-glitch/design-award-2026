@@ -151,6 +151,20 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 .snd{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:4;width:40px;height:40px;border-radius:50%;border:1px solid #e8c89066;background:#2a0306b3;color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s,color .2s}
 .snd:hover{background:var(--gold);color:#4a070c}
 .snd:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* 우체통: 어느 화면에서든 칭찬 쪽지 쓰기 */
+.mbox{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 52px);z-index:4;width:62px;height:62px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 6px 10px #000a);animation:mbob 2.6s ease-in-out infinite}
+.mbox svg{display:block;width:100%;height:100%;transition:transform .2s}
+.mbox:hover svg,.mbox:focus-visible svg{transform:scale(1.08) rotate(-3deg)}
+.mbox:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:12px}
+.mbox .tip{position:absolute;right:68px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--paper);color:var(--pen);font:14px/1 "Gowun Dodum",sans-serif;padding:8px 11px;border-radius:9px;box-shadow:0 6px 16px #0007;opacity:0;transition:opacity .2s;pointer-events:none}
+.mbox:hover .tip,.mbox:focus-visible .tip{opacity:1}
+@keyframes mbob{50%{transform:translateY(-4px)}}
+.mbox .flag{transform-box:fill-box;transform-origin:0 100%;transition:transform .3s}
+.mbox:hover .flag{transform:rotate(-20deg)}
+@media(max-width:600px){.mbox{width:54px;height:54px}}
+.nbox{max-width:460px;width:100%;color:var(--pen);text-align:left;background:var(--paper) repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px);display:flex;flex-direction:column;gap:10px;position:relative;max-height:calc(100svh - 32px);overflow-y:auto;padding:24px 22px 20px;border-radius:6px;box-shadow:0 30px 60px -20px #000c}
+.nbox .x{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:#0000000d;color:var(--pen);font-size:20px;cursor:pointer}
+.nbox textarea{min-height:130px}
 .snd .off{display:none}.snd[aria-pressed="false"] .off{display:block}.snd[aria-pressed="false"] .wave{display:none}
 @media(max-width:600px){.sheet{padding:22px 18px 18px}.hand{font-size:26px}.chips label{padding:5px 10px;font-size:14px}}
 .ride{position:fixed;left:0;bottom:max(6px,env(safe-area-inset-bottom,0px));width:clamp(190px,26vw,300px);z-index:0;pointer-events:none;animation:ride 16s linear infinite;will-change:transform}
@@ -165,7 +179,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
 .tw{animation:tw .9s ease-in-out infinite alternate}
 .tw:nth-child(2){animation-delay:-.3s}.tw:nth-child(3){animation-delay:-.6s}
 @keyframes tw{from{opacity:.15}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.lights g{animation:none!important}.result{animation:none}.ride{animation:none;left:auto;right:12px}.ride *{animation:none!important}.paper,.half.r,.q.b,.q::after,.sheet,.toast{transition-duration:.01s!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){.mbox{animation:none}.lights g{animation:none!important}.result{animation:none}.ride{animation:none;left:auto;right:12px}.ride *{animation:none!important}.paper,.half.r,.q.b,.q::after,.sheet,.toast{transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
 </head>
 <body>
@@ -247,7 +261,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
     </div>
     <p class="hint" id="hint">쪽지를 눌러 펼쳐보세요</p>
     <p class="count" id="sent" hidden></p>
-    <div class="nav"><button type="button" class="btn next" id="toSurvey" data-go="2"><span>앙케이트로</span><svg width="36" height="10" viewBox="0 0 36 10" aria-hidden="true"><path d="M0 5h34M29 1l5 4-5 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
+    <div class="nav" id="toSurveyNav"><button type="button" class="btn next" id="toSurvey" data-go="2"><span>앙케이트로</span><svg width="36" height="10" viewBox="0 0 36 10" aria-hidden="true"><path d="M0 5h34M29 1l5 4-5 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
   </section>
 
   <section data-step="2" hidden>
@@ -318,6 +332,29 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
     <div class="nav"><button type="button" class="btn ghost" id="dno">안 보내고 넘어가기</button><button type="button" class="btn red" id="dyes">보내고 넘어가기</button></div>
   </div>
 </div>
+<div class="modal" id="nmodal" hidden role="dialog" aria-modal="true" aria-label="칭찬 쪽지 쓰기">
+  <form class="nbox" id="nform" novalidate>
+    <button type="button" class="x" id="nclose" aria-label="쪽지 닫기">×</button>
+    <p class="hand">To.</p>
+    <div class="chips" id="mtoNames" role="radiogroup" aria-label="칭찬할 팀메이트"></div>
+    <label class="lbl" for="mreason">칭찬하는 이유</label>
+    <textarea id="mreason" maxlength="500" placeholder="마감 전날 밤, 말없이 시안 정리해 준 거 다 알아요.&#10;-당신을 응원하는 S로부터-"></textarea>
+    <p class="err" id="merr" role="alert"></p>
+    <div class="row"><span class="lbl" id="mcount">0 / 500</span><button class="btn red" id="msend" type="submit">칭찬 보내기</button></div>
+  </form>
+</div>
+<button type="button" class="mbox" id="mbox" hidden aria-label="칭찬 쪽지 쓰기"><span class="tip">칭찬 쪽지 쓰기</span><svg viewBox="0 0 64 64" aria-hidden="true">
+  <rect x="29" y="40" width="6" height="22" rx="1.5" fill="#6e4523"/>
+  <path d="M8 26a14 14 0 0 1 14-14h22a14 14 0 0 1 14 14v18H8z" fill="#c8282e"/>
+  <path d="M22 12a14 14 0 0 1 14 14v18H8V26a14 14 0 0 1 14-14z" fill="#a3141d"/>
+  <path d="M8 44h50v3H8z" fill="#7d0f17"/>
+  <rect x="12" y="25" width="20" height="3.2" rx="1.6" fill="#2a0306"/>
+  <path d="M14 25.5l3-9h13l2 9z" fill="#fbf6ea" stroke="#d9b06a" stroke-width=".8"/>
+  <path d="M17 16.5l6.5 5 6.5-5" fill="none" stroke="#d9b06a" stroke-width=".9"/>
+  <path d="M22 34h16" stroke="#e8c890" stroke-width="1.6" stroke-linecap="round"/>
+  <g class="flag"><path d="M50 40V14" stroke="#d9b06a" stroke-width="2.4" stroke-linecap="round"/><path d="M50 14h10v7H50z" fill="#e8c890"/></g>
+  <circle cx="22" cy="12.6" r="1.2" fill="#ffd77a"/>
+</svg></button>
 <div class="toast" id="toast" role="status"></div>
 <button type="button" class="snd" id="snd" aria-pressed="true" aria-label="캐롤 소리 끄기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".15"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M3 21L21 3"/></svg></button>
 
@@ -340,6 +377,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* 쪽지 전용 주소: 주소 끝에 ?note 를 붙이면 이름 선택·앙케이트·룰렛 없이 칭찬 쪽지만 씀 */
+const NOTE_ONLY=new URLSearchParams(location.search).has("note");
 const surveyLive=!!(SURVEY.formId&&SURVEY.entries.length===TOTAL);
 
 async function post(formId,data){
@@ -351,10 +390,12 @@ const chips=(name,cls)=>NAMES.map((n,j)=>`<input type="radio" name="${name}" id=
 
 /* ===== 단계 이동 ===== */
 function go(n){
+  if(NOTE_ONLY)n=1;
   document.querySelectorAll("[data-step]").forEach(s=>s.hidden=s.dataset.step!=n);
   if(n==2)surveyEnter();
   if(n==3)rEnter();
   if(n==4)pick();
+  const mb=$("#mbox");if(mb)mb.hidden=NOTE_ONLY||n==0;
   scrollTo(0,0);
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(+b.dataset.go)});
@@ -409,6 +450,37 @@ $("#dyes").addEventListener("click",async()=>{
   if(await sendPraise())go(2);else openNote();
 });
 dmodal.addEventListener("keydown",e=>{if(e.key==="Escape")dmodal.hidden=true});
+
+/* ===== 우체통: 어느 화면에서든 칭찬 쪽지 ===== */
+const nmodal=$("#nmodal"),nform=$("#nform"),mreason=$("#mreason"),merr=$("#merr");
+$("#mtoNames").innerHTML=chips("mto");
+let nBack=null;
+function openMail(){
+  if(!$('[data-step="1"]').hidden){openNote();paper.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});return}
+  nBack=document.activeElement;merr.textContent="";nmodal.hidden=false;
+  setTimeout(()=>{const c=nform.querySelector("input[name=mto]:checked")||nform.querySelector("input[name=mto]");c&&c.focus()},30);
+}
+function closeMail(){nmodal.hidden=true;if(nBack&&nBack.focus)nBack.focus()}
+$("#mbox").addEventListener("click",openMail);
+$("#nclose").addEventListener("click",closeMail);
+nmodal.addEventListener("click",e=>{if(e.target===nmodal)closeMail()});
+nmodal.addEventListener("keydown",e=>{if(e.key==="Escape")closeMail()});
+mreason.addEventListener("input",()=>{$("#mcount").textContent=mreason.value.length+" / 500";merr.textContent=""});
+nform.addEventListener("change",()=>merr.textContent="");
+nform.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const to=nform.querySelector("input[name=mto]:checked"),why=mreason.value.trim();
+  if(!to){merr.textContent="누구를 칭찬할지 골라주세요";return}
+  if(why.length<2){merr.textContent="칭찬 이유를 한 줄만 적어주세요";mreason.focus();return}
+  const b=$("#msend");b.disabled=true;b.textContent="보내는 중…";
+  try{
+    await post(PRAISE.formId,{[PRAISE.name]:to.value,[PRAISE.reason]:why});
+    sent++;store.set(CNT,sent);showCount();
+    const who=to.value;nform.reset();$("#mcount").textContent="0 / 500";
+    closeMail();toast(who+"님에게 칭찬 쪽지를 보냈어요");
+  }catch(x){merr.textContent="보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요."}
+  finally{b.disabled=false;b.textContent="칭찬 보내기"}
+});
 
 /* ===== 앙케이트 ===== */
 $("#testNote").hidden=surveyLive;
@@ -681,7 +753,8 @@ async function spin(pw,sweet){
 }
 
 if(rMe){const c=[...document.querySelectorAll("#meNames input")].find(i=>i.value===rMe);if(c)c.checked=true}
-go(0); /* 항상 이름 선택부터. 이전에 고른 이름은 선택된 채로 */
+if(NOTE_ONLY){$("#toSurveyNav").hidden=true;go(1);setTimeout(openNote,reduce?0:700)}
+else go(0); /* 항상 이름 선택부터. 이전에 고른 이름은 선택된 채로 */
 }
 </script>
 </body>
