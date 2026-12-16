@@ -275,12 +275,12 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
       <form id="survey" novalidate>
         <div id="qList"></div>
         <p class="err" id="serr" role="alert" style="text-align:center"></p>
-        <div class="nav"><button type="button" class="btn ghost" data-go="1">← 칭찬 쪽지</button><button type="submit" class="btn gold" id="ssend">제출하기</button></div>
+        <div class="nav"><button type="button" class="btn ghost" data-mail>칭찬 쪽지 쓰기</button><button type="submit" class="btn gold" id="ssend">제출하기</button></div>
       </form>
     </div>
     <div class="locked" id="locked" hidden>
       <p>앙케이트는 이름당 한 번만 낼 수 있어요. 이미 제출해 주셨어요, 고마워요!</p>
-      <div class="nav"><button type="button" class="btn gold" data-go="3">룰렛 돌리러 가기</button><button type="button" class="btn ghost" data-go="1">칭찬 쪽지 더 쓰기</button></div>
+      <div class="nav"><button type="button" class="btn gold" data-go="3">룰렛 돌리러 가기</button><button type="button" class="btn ghost" data-mail>칭찬 쪽지 쓰기</button></div>
     </div>
   </section>
 
@@ -312,7 +312,7 @@ textarea:focus{outline:none;border-bottom-color:var(--red)}
           <p class="big" id="line"></p>
           <p class="sm">응답해 주셔서 고마워요. 2027년에도 잘 부탁해요.</p>
         </div>
-        <div class="nav"><button type="button" class="btn ghost" data-go="1">칭찬 쪽지 더 쓰기</button></div>
+        <div class="nav"><button type="button" class="btn ghost" data-mail>칭찬 쪽지 쓰기</button></div>
       </div>
     </div>
   </section>
@@ -398,7 +398,7 @@ function go(n){
   const mb=$("#mbox");if(mb)mb.hidden=NOTE_ONLY||n==0;
   scrollTo(0,0);
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(+b.dataset.go)});
+document.addEventListener("click",e=>{if(e.target.closest("[data-mail]")){openMail();return}const b=e.target.closest("[data-go]");if(b)go(+b.dataset.go)});
 
 /* ===== 칭찬 쪽지 ===== */
 const paper=$("#paper"),form=$("#praise"),reason=$("#reason"),hint=$("#hint"),perr=$("#perr");
@@ -428,7 +428,7 @@ async function sendPraise(){
   if(why.length<2){perr.textContent="칭찬 이유를 한 줄만 적어주세요";reason.focus();return false}
   const b=$("#send");b.disabled=true;b.textContent="보내는 중…";
   try{
-    await post(PRAISE.formId,{[PRAISE.name]:to.value,[PRAISE.reason]:why});
+    await post(PRAISE.formId,{[PRAISE.name]:to.value,[PRAISE.reason]:"To. "+to.value+"\n"+why});
     sent++;store.set(CNT,sent);showCount();
     const who=to.value;form.reset();$("#rcount").textContent="0 / 500";
     closeNote("한 장 더 쓰려면 쪽지를 다시 눌러주세요");
@@ -474,7 +474,7 @@ nform.addEventListener("submit",async e=>{
   if(why.length<2){merr.textContent="칭찬 이유를 한 줄만 적어주세요";mreason.focus();return}
   const b=$("#msend");b.disabled=true;b.textContent="보내는 중…";
   try{
-    await post(PRAISE.formId,{[PRAISE.name]:to.value,[PRAISE.reason]:why});
+    await post(PRAISE.formId,{[PRAISE.name]:to.value,[PRAISE.reason]:"To. "+to.value+"\n"+why});
     sent++;store.set(CNT,sent);showCount();
     const who=to.value;nform.reset();$("#mcount").textContent="0 / 500";
     closeMail();toast(who+"님에게 칭찬 쪽지를 보냈어요");
@@ -671,7 +671,7 @@ $("#gate").addEventListener("submit",e=>{
   e.preventDefault();
   const c=$("#gate input:checked");
   if(!c){$("#gerr").textContent="존함을 선택해 주세요";return}
-  rMe=c.value;store.set(MEK,rMe);go(1);setTimeout(openNote,reduce?0:700);
+  rMe=c.value;store.set(MEK,rMe);go(2); /* 쪽지는 선택: 우체통으로 */
 });
 function rEnter(){
   if(!rMe)return go(0);
